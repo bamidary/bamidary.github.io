@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>우리 앨범 계정 연결</title>
+<style>
+  body { font-family: -apple-system, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+         max-width: 640px; margin: 48px auto; padding: 0 20px; color: #1d1d1f; line-height: 1.7; }
+  h1 { font-size: 24px; font-weight: 600; }
+  code { display: block; word-break: break-all; background: #f5f5f7; border-radius: 10px; padding: 14px; font-size: 15px; }
+  button { margin-top: 12px; font-size: 16px; padding: 10px 18px; border: 0; border-radius: 10px; background: #0066cc; color: #fff; }
+  .muted { color: #7a7a7a; font-size: 14px; }
+  .err { color: #d70015; }
+</style>
+</head>
+<body>
+<h1>우리 앨범 계정 연결</h1>
+<div id="out"></div>
+<script>
+  // 이 페이지는 받은 코드를 화면에 보여 주기만 한다. 어디에도 보내지 않는다.
+  var q = new URLSearchParams(location.search);
+  var out = document.getElementById('out');
+  if (q.get('code')) {
+    out.innerHTML = '<p>아래 코드를 복사해서 Apps Script 스크립트 속성 <b>SUB_AUTH_CODE</b>에 넣고, ' +
+      '편집기에서 <b>subAccountFinish</b>를 실행하세요. 코드는 몇 분 안에 만료돼요.</p>' +
+      '<code id="c"></code><button id="b">복사</button>';
+    document.getElementById('c').textContent = q.get('code');
+    document.getElementById('b').onclick = function () {
+      navigator.clipboard.writeText(q.get('code'));
+      this.textContent = '복사했어요';
+    };
+    history.replaceState(null, '', location.pathname); // 주소창에서 코드 지우기
+  } else if (q.get('error')) {
+    out.innerHTML = '<p class="err"></p>';
+    out.firstChild.textContent = '승인되지 않았어요: ' + q.get('error');
+  } else {
+    out.innerHTML = '<p class="muted">계정 연결 중에만 쓰는 페이지예요.</p>';
+  }
+</script>
+</body>
+</html>
