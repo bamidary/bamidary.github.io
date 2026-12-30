@@ -1400,9 +1400,8 @@
         localStorage.setItem(APP_TOKEN_KEY, tval);
         localStorage.setItem(GEMINI_API_KEY_STORAGE, gval);
       } catch (e) {}
-      document.getElementById('apiSettingsPanel').classList.add('hidden');
-      showToast('API 설정이 저장되었습니다.');
-      if (val && tval) syncFromGoogleSheet();
+      showToast('저장했어요. 다른 기기는 아래 "다른 기기용 설정 링크 복사"로 연결하세요.');
+      if (val && tval) syncFromGoogleSheet(true);
     }
 
     let __searchDebounceTimer = null;
