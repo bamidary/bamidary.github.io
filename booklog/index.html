@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookLog</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '-apple-system', 'BlinkMacSystemFont', '"Apple SD Gothic Neo"', 'Helvetica', 'sans-serif'],
+          },
+          colors: {
+            apple: {
+              bg: '#F6F5F4',
+              card: '#FFFFFF',
+              blue: '#5645D4',
+              blueHover: '#4534B3',
+              text: '#37352F',
+              secondary: '#787671',
+              darkBg: '#191919',
+              darkCard: '#202020',
+              darkElevated: '#2A2A2A',
+              darkBlue: '#7B6CF6'
+            },
+            nike: {
+              ink: '#1A1A1A',
+              canvas: '#FFFFFF',
+              cloud: '#F6F5F4',
+              mute: '#787671',
+              hairline: '#E5E3DF',
+              hairlineSoft: '#EDE9E4',
+              sale: '#E03131',
+              success: '#1AAE39',
+              info: '#0075DE'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', Helvetica, sans-serif;
+      background-color: #FFFFFF;
+      color: #37352F;
+      -webkit-font-smoothing: antialiased;
+    }
+    .dark body, body.dark {
+      background-color: #191919;
+      color: #E6E6E4;
+    }
+    .glass-nav {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E5E3DF;
+    }
+    .dark .glass-nav {
+      background: #191919;
+      border-bottom: 1px solid #2E2E2E;
+    }
+    .apple-card {
+      border-radius: 12px !important;
+      border: 1px solid #E5E3DF !important;
+      box-shadow: 0 1px 2px rgba(15, 15, 15, 0.04) !important;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .apple-card:hover {
+      background-color: #FAFAF9;
+      border-color: #C8C4BE !important;
+    }
+    .dark .apple-card {
+      border-color: #2E2E2E !important;
+      box-shadow: none !important;
+    }
+    .dark .apple-card:hover {
+      background-color: #242424;
+    }
+    .book-spine-shadow {
+      border-radius: 6px !important;
+      box-shadow: 0 2px 6px rgba(15, 15, 15, 0.08);
+    }
+    .nike-pill {
+      border-radius: 8px !important;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .nike-search-pill {
+      border-radius: 8px !important;
+      border: 1px solid #E5E3DF;
+    }
+    .nike-search-pill:focus {
+      background: #FFFFFF;
+      border: 2px solid #5645D4;
+      box-shadow: none;
+    }
+    .dark .nike-search-pill {
+      border-color: #333333;
+    }
+    .dark .nike-search-pill:focus {
+      background: #202020;
+      border: 2px solid #7B6CF6;
+    }
+    .notion-kpi-peach { background-color: #FFE8D4; border: 1px solid #F2D3B8; color: #37352F; }
+    .notion-kpi-mint { background-color: #D9F3E1; border: 1px solid #BFE8CB; color: #37352F; }
+    .notion-kpi-lavender { background-color: #E6E0F5; border: 1px solid #D4C9EC; color: #37352F; }
+    .notion-kpi-sky { background-color: #DCECFA; border: 1px solid #C2DCF5; color: #37352F; }
+    .dark .notion-kpi-peach { background-color: #2E2219; border-color: #4A3525; color: #F5E6D8; }
+    .dark .notion-kpi-mint { background-color: #192A20; border-color: #284534; color: #D9F3E1; }
+    .dark .notion-kpi-lavender { background-color: #252036; border-color: #3C3359; color: #E6E0F5; }
+    .dark .notion-kpi-sky { background-color: #192532; border-color: #293E54; color: #DCECFA; }
+  </style>
+</head>
+<body class="bg-apple-bg text-apple-text dark:bg-apple-darkBg dark:text-gray-100 min-h-screen transition-colors duration-200">
+
+  <!-- Notion Top Navigation -->
+  <header class="glass-nav sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-7 h-7 rounded-md bg-[#37352F] dark:bg-white text-white dark:text-[#191919] flex items-center justify-center font-bold text-sm">B</div>
+        <span class="font-semibold tracking-tight text-base sm:text-lg text-[#1A1A1A] dark:text-white">BookLog</span>
+        <span id="headerBookCount" class="hidden sm:inline-block text-xs font-medium px-2 py-0.5 rounded bg-[#F6F5F4] dark:bg-[#2A2A2A] text-[#787671] dark:text-gray-400 border border-[#E5E3DF] dark:border-white/10">0권</span>
+      </div>
+
+      <nav class="flex items-center gap-5 sm:gap-7 h-full" aria-label="Primary Navigation">
+        <button id="tab-library" type="button" onclick="switchTab('library')" class="nav-tab h-full flex items-center text-sm font-medium border-b-2 border-[#1A1A1A] dark:border-white text-[#1A1A1A] dark:text-white transition-colors">서재</button>
+        <button id="tab-add" type="button" onclick="switchTab('add')" class="nav-tab h-full flex items-center text-sm font-medium border-b-2 border-transparent text-[#787671] dark:text-gray-400 hover:text-[#1A1A1A] dark:hover:text-white transition-colors">책 추가</button>
+        <button id="tab-stats" type="button" onclick="switchTab('stats')" class="nav-tab h-full flex items-center text-sm font-medium border-b-2 border-transparent text-[#787671] dark:text-gray-400 hover:text-[#1A1A1A] dark:hover:text-white transition-colors">통계</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnDataModal" type="button" onclick="openDataModal()" class="px-2.5 py-1.5 rounded-lg border border-[#E5E3DF] dark:border-white/15 hover:bg-[#F6F5F4] dark:hover:bg-[#2A2A2A] text-xs font-medium text-[#37352F] dark:text-gray-200 transition-colors">엑셀/백업</button>
+        <button id="btnThemeToggle" type="button" onclick="toggleDarkMode()" title="다크 모드 전환" class="p-2 rounded-lg border border-[#E5E3DF] dark:border-white/15 hover:bg-[#F6F5F4] dark:hover:bg-[#2A2A2A] text-[#37352F] dark:text-gray-200 transition-colors">
+          <svg id="iconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" /></svg>
+          <svg id="iconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>
+        </button>
+        <button type="button" onclick="switchTab('add')" class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white text-xs font-medium transition-colors">+ 새 책 기록</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: LIBRARY ==================== -->
+    <section id="view-library" class="space-y-8">
+
+
+      <div class="bg-white dark:bg-apple-darkCard py-4 border-b border-nike-hairline dark:border-white/15 space-y-3">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-apple-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input id="searchInput" type="text" oninput="applyFilters()" placeholder="제목, 저자, 역자, 출판사, 키워드 검색..." class="w-full pl-10 pr-9 py-2.5 rounded-3xl bg-nike-cloud dark:bg-apple-darkElevated text-sm focus:outline-none nike-search-pill transition-all" />
+            <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-apple-secondary hover:text-apple-text dark:hover:text-white">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" /></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <div class="segmented-bg p-1 rounded-xl flex items-center">
+              <button id="btnViewGrid" type="button" onclick="setViewMode('grid')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-apple-darkElevated shadow-sm">카드</button>
+              <button id="btnViewTable" type="button" onclick="setViewMode('table')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-apple-secondary dark:text-gray-400">표</button>
+            </div>
+            <button id="btnFetchCovers" type="button" onclick="batchFetchMissingCovers()" class="px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated hover:opacity-80 text-xs font-medium transition-opacity" title="Apps Script 연결 시 카카오 책 검색으로 표지를 일괄 채웁니다">
+              표지 불러오기
+            </button>
+            <button type="button" onclick="switchTab('add')" class="px-3.5 py-2 rounded-xl rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+              새 책 기록
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <select id="filterYear" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink">
+            <option value="">모든 연도</option>
+          </select>
+          <select id="filterGenre" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink">
+            <option value="">모든 장르</option>
+          </select>
+          <select id="filterRating" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink">
+            <option value="">모든 별점</option>
+            <option value="5">⭐⭐⭐⭐⭐ (5점)</option>
+            <option value="4">⭐⭐⭐⭐ (4점)</option>
+            <option value="3">⭐⭐⭐ (3점)</option>
+            <option value="2">⭐⭐ (2점)</option>
+            <option value="1">⭐ (1점)</option>
+            <option value="0">🕳️ (하차/블랙홀)</option>
+          </select>
+          <select id="filterCountry" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink">
+            <option value="">모든 국가</option>
+          </select>
+          <select id="sortSelect" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink ml-auto">
+            <option value="date-desc">완독일 최신순</option>
+            <option value="date-asc">완독일 오래된순</option>
+            <option value="rating-desc">별점 높은순</option>
+            <option value="rating-asc">별점 낮은순</option>
+            <option value="pages-desc">페이지 많은순</option>
+            <option value="title-asc">제목 가나다순</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-apple-secondary dark:text-gray-400 pt-1 border-t border-black/5 dark:border-white/5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="resultSummary"></span>
+            <span id="activeKeywordPill" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-apple-blue dark:text-blue-300 font-medium">
+              키워드: <strong id="activeKeywordText"></strong>
+              <button type="button" onclick="clearKeywordFilter()" class="ml-1 hover:text-red-500">✕</button>
+            </span>
+          </div>
+          <button id="resetFiltersBtn" type="button" onclick="resetAllFilters()" class="hidden text-apple-blue dark:text-apple-darkBlue hover:underline font-medium">필터 초기화</button>
+        </div>
+      </div>
+
+      <div id="libraryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div id="libraryTableWrap" class="hidden bg-white dark:bg-apple-darkCard rounded-2xl border border-black/5 dark:border-white/10 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-black/5 dark:border-white/10 text-apple-secondary dark:text-gray-400 bg-apple-bg/60 dark:bg-apple-darkElevated/50">
+              <th class="py-3 px-4 font-medium whitespace-nowrap">표지</th>
+              <th class="py-3 px-4 font-medium whitespace-nowrap">완독일</th>
+              <th class="py-3 px-4 font-medium">제목</th>
+              <th class="py-3 px-4 font-medium whitespace-nowrap">저자</th>
+              <th class="py-3 px-4 font-medium whitespace-nowrap">별점</th>
+              <th class="py-3 px-4 font-medium whitespace-nowrap">장르</th>
+              <th class="py-3 px-4 font-medium whitespace-nowrap">국가</th>
+              <th class="py-3 px-4 font-medium whitespace-nowrap text-right">페이지</th>
+              <th class="py-3 px-4 font-medium">키워드</th>
+            </tr>
+          </thead>
+          <tbody id="libraryTableBody" class="divide-y divide-black/5 dark:divide-white/5"></tbody>
+        </table>
+      </div>
+
+      <div id="loadMoreWrap" class="flex justify-center pt-2 hidden">
+        <button type="button" onclick="loadMoreBooks()" class="px-5 py-2.5 rounded-xl bg-white dark:bg-apple-darkCard border border-black/10 dark:border-white/10 text-sm font-medium hover:bg-gray-50 dark:hover:bg-apple-darkElevated transition-colors shadow-sm">
+          더 보기 (<span id="remainingCount"></span>권 남음)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ADD BOOK (NAVER + APPS SCRIPT) ==================== -->
+    <section id="view-add" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left: Naver Book Search via Google Apps Script -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E] space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-semibold tracking-tight">카카오 책 검색</h2>
+                <p class="text-xs text-apple-secondary dark:text-gray-400 mt-0.5">Google Apps Script 서버를 통해 카카오 도서 DB를 조회합니다.</p>
+              </div>
+              <button type="button" onclick="toggleApiSettings()" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-apple-bg dark:bg-apple-darkElevated text-apple-blue dark:text-apple-darkBlue hover:opacity-80">
+                API 키 설정
+              </button>
+            </div>
+
+            <!-- Apps Script & Gemini AI Connection Panel -->
+            <div id="apiSettingsPanel" class="hidden p-3.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated space-y-3 text-xs">
+              <div class="space-y-1.5">
+                <label for="appsScriptUrlInput" class="font-semibold block">Google Apps Script 웹 앱 URL</label>
+                <input id="appsScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-apple-darkCard border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="geminiApiKeyInput" class="font-semibold">Gemini API Key (국적·태그 AI 추천용)</label>
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-apple-blue dark:text-apple-darkBlue hover:underline">무료 발급 ↗</a>
+                </div>
+                <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy... (미입력 시 기본 규칙 엔진 사용)" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-apple-darkCard border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="appTokenInput" class="font-semibold block">접속 토큰</label>
+                <input id="appTokenInput" type="password" autocomplete="off" placeholder="Apps Script에서 makeAppToken으로 만든 토큰" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-apple-darkCard border border-black/10 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="copySetupLink()" class="px-3 py-1.5 rounded-lg bg-white dark:bg-apple-darkCard border border-black/10 dark:border-white/10 font-medium hover:opacity-80">다른 기기용 설정 링크 복사</button>
+                <button type="button" onclick="saveAppsScriptUrl()" class="px-3.5 py-1.5 rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white font-medium shrink-0">저장</button>
+              </div>
+              <p class="text-[11px] text-apple-secondary dark:text-gray-400 leading-relaxed">
+                URL과 토큰은 이 브라우저에만 저장되고 어디에도 올라가지 않습니다.<br/>
+                다른 기기에서는 <strong>설정 링크</strong>를 한 번 열면 자동으로 입력됩니다. 링크를 보낸 메시지는 쓰고 나서 지우세요.<br/>
+                토큰이 새어 나갔다면 Apps Script 편집기에서 <strong>makeAppToken</strong>을 다시 실행해 새 토큰으로 바꾸세요.
+              </p>
+            </div>
+
+            <form onsubmit="handleBookSearch(event)" class="flex gap-2">
+              <input id="kakaoQueryInput" type="text" oninput="debouncedBookSearch()" placeholder="두 글자 이상 입력하면 바로 검색됩니다..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              <button id="btnSearchBook" type="submit" class="px-4 py-2.5 rounded-xl rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white text-sm font-medium transition-colors shrink-0">
+                검색
+              </button>
+            </form>
+
+            <div id="searchSourceBadge" class="hidden text-xs px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-apple-blue dark:text-blue-300"></div>
+
+            <div id="searchResultsList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+              <div class="text-center py-10 text-xs text-apple-secondary dark:text-gray-400 space-y-2">
+                <p>두 글자 이상 입력하면 카카오 책 DB에서 바로 검색합니다.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Book Entry Form & Auto Tag Recommendation -->
+        <div class="lg:col-span-7 bg-white dark:bg-apple-darkCard rounded-2xl p-5 sm:p-6 border border-black/5 dark:border-white/10 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-black/5 dark:border-white/10 pb-3">
+            <h2 class="text-base font-semibold tracking-tight">독서 기록 입력</h2>
+            <button type="button" onclick="resetAddForm()" class="text-xs text-apple-secondary hover:text-apple-text dark:hover:text-white">입력 초기화</button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-apple-bg dark:bg-apple-darkElevated flex gap-4 items-center">
+            <div id="addCoverPreviewWrap" class="w-14 h-20 rounded-xl overflow-hidden bg-gray-200 dark:bg-apple-darkCard flex items-center justify-center shrink-0 book-spine-shadow">
+              <span class="text-xl">📖</span>
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <label for="addCoverUrl" class="block text-[11px] font-medium text-apple-secondary dark:text-gray-400">표지 이미지 URL (검색 시 자동 입력)</label>
+              <input id="addCoverUrl" type="url" oninput="updateAddCoverPreview()" placeholder="https://..." class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-apple-darkCard text-xs border border-black/5 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+            </div>
+          </div>
+
+          <form id="addBookForm" onsubmit="submitNewBook(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">제목 *</label>
+                <input id="addTitle" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">저자</label>
+                <input id="addAuthor" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">역자</label>
+                <input id="addTranslator" type="text" placeholder="국내서는 비워둠" class="w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">완독일 *</label>
+                <input id="addDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">별점 *</label>
+                <div id="addRatingPicker" class="flex items-center gap-1 bg-apple-bg dark:bg-apple-darkElevated p-1.5 rounded-xl justify-between">
+                  <button type="button" data-val="0" onclick="selectAddRating(0)" class="rate-btn px-2 py-1 rounded-lg text-xs transition-all" title="하차/블랙홀">🕳️</button>
+                  <button type="button" data-val="1" onclick="selectAddRating(1)" class="rate-btn px-2 py-1 rounded-lg text-xs transition-all">⭐</button>
+                  <button type="button" data-val="2" onclick="selectAddRating(2)" class="rate-btn px-2 py-1 rounded-lg text-xs transition-all">2⭐</button>
+                  <button type="button" data-val="3" onclick="selectAddRating(3)" class="rate-btn px-2 py-1 rounded-lg text-xs transition-all bg-white dark:bg-apple-darkCard shadow-sm font-semibold">3⭐</button>
+                  <button type="button" data-val="4" onclick="selectAddRating(4)" class="rate-btn px-2 py-1 rounded-lg text-xs transition-all">4⭐</button>
+                  <button type="button" data-val="5" onclick="selectAddRating(5)" class="rate-btn px-2 py-1 rounded-lg text-xs transition-all">5⭐</button>
+                </div>
+                <input id="addRatingVal" type="hidden" value="3" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">출판사</label>
+                <input id="addPublisher" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">출판연도</label>
+                  <input id="addPubYear" type="number" min="1900" max="2030" class="w-full px-3 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">페이지</label>
+                  <input id="addPages" type="number" min="1" class="w-full px-3 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">장르 1</label>
+                <select id="addGenre1" class="w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue">
+                  <option value="소설">소설</option>
+                  <option value="에세이">에세이</option>
+                  <option value="인문">인문</option>
+                  <option value="과학">과학</option>
+                  <option value="시">시</option>
+                  <option value="정치/사회">정치/사회</option>
+                  <option value="희곡">희곡</option>
+                  <option value="자기계발">자기계발</option>
+                  <option value="경영">경영</option>
+                  <option value="경제">경제</option>
+                  <option value="불교경전">불교경전</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">국가</label>
+                <select id="addCountrySelect" onchange="onCountrySelectChange('add')" class="w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue"><option value="">국가 선택</option></select>
+                <input id="addCountry" type="text" placeholder="국가 직접 입력" class="hidden mt-1.5 w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">ISBN</label>
+                <input id="addIsbn" type="text" placeholder="검색 시 자동 입력" class="w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400 mb-1">장르 2 (드롭다운 선택)</label>
+                <select id="addGenre2Select" onchange="toggleAddGenre2FromSelect(this)" class="w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue">
+                  <option value="">장르 2 선택 (복수 선택 가능)</option>
+                </select>
+                <input id="addGenre2" type="hidden" value="" />
+                <div id="addGenre2Chips" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+              </div>
+              <div class="sm:col-span-2 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="block text-xs font-medium text-apple-secondary dark:text-gray-400">키워드 태그 (쉼표로 구분)</label>
+                  <button type="button" onclick="runAutoTagFromForm()" class="px-2.5 py-1 rounded-lg bg-apple-bg dark:bg-apple-darkElevated text-xs font-medium text-apple-blue dark:text-apple-darkBlue hover:opacity-80">
+                    ✨ 태그 자동 추천
+                  </button>
+                </div>
+                <input id="addKeywords" type="text" oninput="renderRecommendedChips()" placeholder="아래 추천 태그를 터치하거나 직접 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm focus:outline-none focus:ring-2 focus:ring-apple-blue" />
+                <div id="recommendedTagsBox" class="p-3.5 rounded-2xl bg-apple-bg dark:bg-apple-darkElevated space-y-2.5">
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-medium text-apple-secondary dark:text-gray-400">추천 주제 태그 (터치하여 추가/해제):</div>
+                    <div id="recommendedTagsChips" class="flex flex-wrap gap-1.5">
+                      <span class="text-[11px] text-apple-secondary">책을 선택하거나 '✨ 태그 자동 추천'을 누르면 AI가 태그를 추천합니다.</span>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5 pt-1 border-t border-black/5 dark:border-white/5">
+                    <div class="text-[11px] font-medium text-apple-secondary dark:text-gray-400">분위기 (Mood) 태그 (터치하여 선택):</div>
+                    <div id="recommendedMoodChips" class="flex flex-wrap gap-1.5"></div>
+                  </div>
+                  <div id="recommendedGenreHint" class="text-[11px] text-apple-blue dark:text-blue-300"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex justify-end gap-2">
+              <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white text-sm font-semibold transition-colors shadow-sm">
+                서재에 저장하기
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ANALYTICS ==================== -->
+    <section id="view-stats" class="hidden space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="notion-kpi-peach rounded-xl p-5">
+          <div class="text-xs font-semibold text-[#793400] dark:text-amber-200">총 완독 권수</div>
+          <div id="kpiTotalBooks" class="text-2xl sm:text-3xl font-bold tracking-tight mt-1.5 text-[#1A1A1A] dark:text-white">0</div>
+          <div id="kpiPeriodRange" class="text-[11px] text-[#793400]/80 dark:text-amber-200/70 mt-1">2021 – 2026</div>
+        </div>
+        <div class="notion-kpi-mint rounded-xl p-5">
+          <div class="text-xs font-semibold text-[#115524] dark:text-emerald-200">총 읽은 페이지</div>
+          <div id="kpiTotalPages" class="text-2xl sm:text-3xl font-bold tracking-tight mt-1.5 text-[#1A1A1A] dark:text-white">0</div>
+          <div id="kpiAvgPages" class="text-[11px] text-[#115524]/80 dark:text-emerald-200/70 mt-1">권당 평균 0p</div>
+        </div>
+        <div class="notion-kpi-lavender rounded-xl p-5">
+          <div class="text-xs font-semibold text-[#391C57] dark:text-purple-200">평균 별점</div>
+          <div id="kpiAvgRating" class="text-2xl sm:text-3xl font-bold tracking-tight mt-1.5 text-[#1A1A1A] dark:text-white">0.00</div>
+          <div id="kpiRatingSub" class="text-[11px] text-[#391C57]/80 dark:text-purple-200/70 mt-1">🕳️ 제외 기준</div>
+        </div>
+        <div class="notion-kpi-sky rounded-xl p-5">
+          <div class="text-xs font-semibold text-[#004A8F] dark:text-sky-200">최다 독서 연도</div>
+          <div id="kpiPeakYear" class="text-2xl sm:text-3xl font-bold tracking-tight mt-1.5 text-[#1A1A1A] dark:text-white">-</div>
+          <div id="kpiFiveStarCount" class="text-[11px] text-[#004A8F]/80 dark:text-sky-200/70 mt-1">5점 인생책 0권</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-semibold">연도별 완독 권수 & 페이지</h3>
+            <span class="text-[11px] text-apple-secondary dark:text-gray-400">권수(막대) · 페이지(선)</span>
+          </div>
+          <div class="relative h-72"><canvas id="chartYearly"></canvas></div>
+        </div>
+
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <h3 class="text-sm font-semibold">월별 독서 리듬</h3>
+            <select id="statsMonthYearSelect" onchange="renderMonthlyChart()" class="px-2.5 py-1 rounded-lg bg-apple-bg dark:bg-apple-darkElevated text-xs font-medium focus:outline-none">
+              <option value="all">전체 누적 (1~12월)</option>
+            </select>
+          </div>
+          <div class="relative h-72"><canvas id="chartMonthly"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+          <h3 class="text-sm font-semibold mb-3">장르 1 분포</h3>
+          <div class="relative h-72"><canvas id="chartGenre1"></canvas></div>
+        </div>
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+          <h3 class="text-sm font-semibold mb-3">별점 분포 (⭐ & 🕳️)</h3>
+          <div class="relative h-72"><canvas id="chartRating"></canvas></div>
+        </div>
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+          <h3 class="text-sm font-semibold mb-3">국가별 독서 TOP 10</h3>
+          <div class="relative h-72"><canvas id="chartCountry"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+          <h3 class="text-sm font-semibold mb-3">세부 장르 (장르 2) TOP 12</h3>
+          <div class="relative h-72"><canvas id="chartGenre2"></canvas></div>
+        </div>
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+          <h3 class="text-sm font-semibold mb-3">페이지 분량 분포</h3>
+          <div class="relative h-72"><canvas id="chartPages"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E] space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold">핵심 키워드 TOP 30</h3>
+            <span class="text-[11px] text-apple-secondary dark:text-gray-400">클릭하면 해당 책 목록으로 이동</span>
+          </div>
+          <div id="statsKeywordsCloud" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E] space-y-3 overflow-x-auto">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-[#1A1A1A] dark:text-white">최다 완독 저자</h3>
+            <span class="text-[11px] text-[#787671] dark:text-gray-400">저자를 클릭하면 서재에서 모아봅니다</span>
+          </div>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#E5E3DF] dark:border-white/10 text-[#787671] dark:text-gray-400">
+                <th class="py-2 pr-3 font-medium whitespace-nowrap">Aa 저자</th>
+                <th class="py-2 px-2 font-medium whitespace-nowrap">권수 / 평점</th>
+                <th class="py-2 px-2 font-medium whitespace-nowrap">국가</th>
+                <th class="py-2 pl-2 font-medium">주요 장르 · 키워드</th>
+              </tr>
+            </thead>
+            <tbody id="topAuthorsTableBody" class="divide-y divide-[#EDE9E4] dark:divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOOK DETAIL / EDIT MODAL ==================== -->
+  <div id="bookModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="bg-white dark:bg-apple-darkCard w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-black/5 dark:border-white/10 max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start gap-4">
+        <div id="modalCoverBox" class="w-16 h-24 rounded-xl overflow-hidden shrink-0 book-spine-shadow bg-gray-200 dark:bg-apple-darkElevated"></div>
+        <div class="flex-1 min-w-0">
+          <span id="modalGenreBadge" class="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-apple-blue dark:text-blue-300 mb-1.5"></span>
+          <h3 id="modalTitleView" class="text-lg font-bold tracking-tight"></h3>
+          <p id="modalAuthorView" class="text-xs text-apple-secondary dark:text-gray-400 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeBookModal()" class="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-apple-secondary">✕</button>
+      </div>
+
+      <form id="editBookForm" onsubmit="saveEditedBook(event)" class="space-y-3 text-xs">
+        <input id="editId" type="hidden" />
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">표지 이미지 URL</label>
+            <div class="flex gap-2">
+              <input id="editCover" type="url" placeholder="https://..." class="flex-1 px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-xs" />
+              <button type="button" onclick="fetchSingleCoverForModal()" class="px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-apple-blue dark:text-apple-darkBlue font-medium shrink-0">자동 찾기</button>
+            </div>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">제목</label>
+            <input id="editTitle" type="text" required class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+          <div>
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">저자</label>
+            <input id="editAuthor" type="text" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+          <div>
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">역자</label>
+            <input id="editTranslator" type="text" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+          <div>
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">완독일 (YYYY.M.D)</label>
+            <input id="editDate" type="text" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+          <div>
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">별점</label>
+            <select id="editRating" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm">
+              <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+              <option value="4">⭐⭐⭐⭐ (4)</option>
+              <option value="3">⭐⭐⭐ (3)</option>
+              <option value="2">⭐⭐ (2)</option>
+              <option value="1">⭐ (1)</option>
+              <option value="0">🕳️ (하차)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">출판사</label>
+            <input id="editPublisher" type="text" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+          <div>
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">페이지</label>
+            <input id="editPages" type="number" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+          <div>
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">장르 1</label>
+            <input id="editGenre1" type="text" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+          <div>
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">국가</label>
+            <select id="editCountrySelect" onchange="onCountrySelectChange('edit')" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm"><option value="">국가 선택</option></select>
+            <input id="editCountry" type="text" placeholder="국가 직접 입력" class="hidden mt-1.5 w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+          <div class="col-span-2 space-y-1.5">
+            <label class="block text-apple-secondary dark:text-gray-400">장르 2 (드롭다운으로 추가 또는 직접 수정)</label>
+            <div class="flex gap-2">
+              <select id="editGenre2Select" onchange="toggleEditGenre2FromSelect(this)" class="w-1/2 px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm">
+                <option value="">장르 2 선택...</option>
+              </select>
+              <input id="editGenre2" type="text" placeholder="선택된 장르 2" class="w-1/2 px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+            </div>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">키워드 (쉼표 구분)</label>
+            <input id="editKeywords" type="text" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-black/5 dark:border-white/10">
+          <button id="btnDeleteBook" type="button" onclick="confirmDeleteBook()" class="px-3.5 py-2 rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 font-medium transition-colors">삭제</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeBookModal()" class="px-4 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated font-medium">닫기</button>
+            <button type="submit" class="px-4 py-2 rounded-xl rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white font-medium">수정 저장</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DATA EXPORT / IMPORT MODAL ==================== -->
+  <div id="dataModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="bg-white dark:bg-apple-darkCard w-full max-w-md rounded-3xl p-6 shadow-2xl border border-black/5 dark:border-white/10 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">구글 시트 동기화 & 엑셀 백업</h3>
+        <button type="button" onclick="closeDataModal()" class="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-apple-secondary">✕</button>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-apple-bg dark:bg-apple-darkElevated text-xs space-y-1.5 leading-relaxed">
+        <div class="font-semibold text-apple-text dark:text-white">저장 방식 안내</div>
+        <p class="text-apple-secondary dark:text-gray-400">
+          모든 기록은 <strong>구글 시트(Database)</strong>에 저장되고, 이 브라우저에는 빠르게 열기 위한 사본만 남습니다. 아래 버튼으로 시트에서 다시 불러오거나 엑셀 파일로 내려받을 수 있습니다.
+        </p>
+      </div>
+      <div class="space-y-2.5">
+        <button type="button" onclick="syncFromGoogleSheet()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition-colors">
+          구글 시트(Database)에서 최신 목록 불러오기
+        </button>
+        <button type="button" onclick="exportExcel()" class="w-full py-2.5 px-4 rounded-xl rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white text-sm font-semibold hover:bg-apple-blueHover transition-colors">
+          엑셀(.xlsx)로 내보내기 (Database 시트 그대로)
+        </button>
+        <button type="button" onclick="exportCSV()" class="w-full py-2 px-4 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-xs font-medium hover:opacity-80 transition-opacity">
+          CSV로 내보내기 (엑셀 호환)
+        </button>
+        <label class="block w-full py-2.5 px-4 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-center text-sm font-medium cursor-pointer hover:opacity-80 transition-opacity">
+          엑셀(.xlsx) 또는 CSV 파일 가져오기
+          <input id="csvImportInput" type="file" accept=".xlsx,.xls,.csv" onchange="importSpreadsheet(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-gray-900/90 dark:bg-white/95 text-white dark:text-gray-900 text-xs font-medium shadow-lg backdrop-blur-md transition-all"></div>
+
+  <script>
+    // ==================== INITIAL EMBEDDED DATA ====================
+    // 공개 페이지라서 책 데이터는 넣지 않는다. 기록은 구글 시트에서만 불러온다.
+    const INITIAL_DATA = {"books": [], "genre1List": ["소설", "에세이", "인문", "과학", "시", "정치/사회", "희곡", "자기계발", "경영", "불교경전", "경제"], "genre2List": ["고전🏰", "심리❤️", "철학🦉", "단편🏃‍♀️", "SF🤖", "미스터리🕶️", "스릴러🥶", "호러😱", "공포👻", "추리🕵️‍♀️", "에세이🤫", "판타지🦄", "만화/그림🧜‍♀️", "여성학♀️", "계간지📅", "청소년🏫", "사회학🌃", "편지✉️", "명상🧘‍♀️", "액션🤸‍♀️", "뇌과학🧠", "로맨스🥰", "비평/평론✏️", "양자역학😺", "물리/우주👩‍🚀", "정치👸"], "countryList": ["영미", "한국", "미국", "프랑스", "영국", "일본", "독일", "이탈리아", "오스트리아", "러시아", "아일랜드", "중국", "스페인/포르투갈", "호주", "스웨덴", "인도", "중남미", "튀르키예", "포르투갈", "오스트레일리아", "네덜란드", "브라질", "아르헨티나", "노르웨이", "이스라엘"]};
+
+    const STORAGE_KEY = 'booklog_apple_app_v1';
+    const APPS_SCRIPT_URL_KEY = 'booklog_apps_script_url';
+    const GEMINI_API_KEY_STORAGE = 'booklog_gemini_api_key';
+    const APP_TOKEN_KEY = 'booklog_app_token';
+    const THEME_STORAGE_KEY = 'booklog_theme_dark';
+
+    let books = [];
+    let filteredBooks = [];
+    let viewMode = 'grid';
+    let displayLimit = 36;
+    let activeKeyword = '';
+    let deleteConfirmArmed = false;
+    let chartInstances = {};
+    let currentRecommendedTags = [];
+
+    const MOOD_PRESETS = [
+      '음산', '명랑', '건조', '서늘', '서정적', '비극적',
+      '긴장감', '몽환적', '기괴', '유머', '따뜻함', '암울',
+      '슬픔', '먹먹함', '여운', '쓸쓸함', '처연함', '묵직함',
+      '담담함', '날카로움', '냉소적', '시니컬', '지성적', '통쾌함', '희망적'
+    ];
+    const MOOD_RULES = [
+      { keys: ['공포', '귀신', '유령', '살인', '저주', '악령', '피', '어둠', '고딕', '폐가', '시체'], mood: '음산' },
+      { keys: ['기괴', '괴담', '기이', '악몽', '광기', '섬뜩'], mood: '기괴' },
+      { keys: ['유쾌', '웃음', '명랑', '코미디', '발랄', '경쾌', '익살'], mood: '명랑' },
+      { keys: ['웃긴', '풍자', '위트', '재치', '유머'], mood: '유머' },
+      { keys: ['건조', '무표정', '관조', '미니멀'], mood: '건조' },
+      { keys: ['냉소', '시니컬', '비꼬', '조롱', '회의적'], mood: '냉소적' },
+      { keys: ['지성적', '철학', '사유', '이론', '학문', '논증', '탐구', '인문', '지성'], mood: '지성적' },
+      { keys: ['담담', '잔잔', '일상', '소소', '고백'], mood: '담담함' },
+      { keys: ['서늘', '차가운', '냉혹', '스릴', '미스터리', '추리'], mood: '서늘' },
+      { keys: ['추적', '스릴러', '긴장', '서스펜스', '반전', '범인'], mood: '긴장감' },
+      { keys: ['서정', '시적', '아름다운', '계절', '자연', '산책', '꽃'], mood: '서정적' },
+      { keys: ['비극', '참사', '전쟁', '학살', '파멸'], mood: '비극적' },
+      { keys: ['슬픔', '눈물', '비애', '애도', '유족', '상실', '이별', '죽음'], mood: '슬픔' },
+      { keys: ['가슴', '울림', '진심', '먹먹', '묵직', '기억', '삶'], mood: '먹먹함' },
+      { keys: ['여운', '끝나지', '오래', '돌아보', '회고'], mood: '여운' },
+      { keys: ['고독', '외로움', '쓸쓸', '홀로', '고립'], mood: '쓸쓸함' },
+      { keys: ['운명', '숙명', '처연', '비련', '가련'], mood: '처연함' },
+      { keys: ['역사', '사상', '철학', '진실', '부조리', '묵직'], mood: '묵직함' },
+      { keys: ['비판', '고발', '날카로', '예리', '사회', '풍자'], mood: '날카로움' },
+      { keys: ['복수', '카타르시스', '통쾌', '시원', '해결'], mood: '통쾌함' },
+      { keys: ['희망', '용기', '회복', '성장', '내일', '빛'], mood: '희망적' },
+      { keys: ['우울', '암울', '고통', '절망', '무기력', '어두운'], mood: '암울' },
+      { keys: ['몽환', '환상', '꿈', '초현실', '사후세계'], mood: '몽환적' },
+      { keys: ['따뜻', '위로', '온기', '다정', '치유', '우정', '사랑'], mood: '따뜻함' }
+    ];
+
+    const TOPIC_RULES = [
+      { keys: ['우울', '우울증', '불안', '정신', '트라우마', '상처', '고통', '자해', '자살', '공황'], tags: ['우울증', '트라우마', '상처'], genre2: '심리❤️' },
+      { keys: ['어머니', '엄마', '모녀', '모성'], tags: ['어머니', '가족'], genre2: '' },
+      { keys: ['아버지', '아빠', '부자'], tags: ['아버지', '가족'], genre2: '' },
+      { keys: ['가족', '형제', '자매', '부부', '결혼', '이혼', '가정'], tags: ['가족'], genre2: '' },
+      { keys: ['죽음', '사망', '장례', '애도', '상실', '유족', '슬픔', '이별'], tags: ['죽음', '상실', '애도'], genre2: '' },
+      { keys: ['여성', '여자', '소녀', '페미니즘', '성폭력', '가부장', '여성혐오'], tags: ['여성', '페미니즘'], genre2: '여성학♀️' },
+      { keys: ['살인', '살해', '범인', '형사', '수사', '탐정', '추리', '미스터리', '범죄', '사건'], tags: ['살인', '범죄'], genre2: '추리🕵️‍♀️, 미스터리🕶️' },
+      { keys: ['귀신', '유령', '공포', '호러', '괴담', '악령', '저주', '무당'], tags: ['귀신'], genre2: '호러😱, 공포👻' },
+      { keys: ['우주', '외계', '미래', '인공지능', '로봇', '디스토피아', '사이버', '양자', '복제'], tags: ['미래', '디스토피아'], genre2: 'SF🤖' },
+      { keys: ['전쟁', '2차세계대전', '홀로코스트', '유대인', '군인', '참사', '학살', '난민'], tags: ['전쟁'], genre2: '' },
+      { keys: ['사랑', '연애', '불륜', '첫사랑', '로맨스', '연인'], tags: ['사랑'], genre2: '' },
+      { keys: ['우정', '친구', '동료'], tags: ['우정'], genre2: '' },
+      { keys: ['고독', '외로움', '고립', '소외', '외톨이'], tags: ['외로움'], genre2: '' },
+      { keys: ['철학', '사유', '존재', '윤리', '인식', '자유의지', '실존'], tags: ['철학'], genre2: '철학🦉' },
+      { keys: ['심리', '무의식', '감정', '자존감', '관계', '치유'], tags: ['치유', '인간관계'], genre2: '심리❤️' },
+      { keys: ['사회', '계급', '자본', '불평등', '권력', '정치', '국가', '노동'], tags: ['권력', '계급'], genre2: '사회학🌃' },
+      { keys: ['고양이', '반려묘'], tags: ['고양이'], genre2: '' },
+      { keys: ['독서', '책', '서평', '작가', '글쓰기', '문학'], tags: ['독서', '작가'], genre2: '' },
+      { keys: ['고전', '19세기', '셰익스피어', '신화', '그리스'], tags: ['고전'], genre2: '고전🏰' },
+      { keys: ['단편', '소설집', '단편집', '이야기들'], tags: ['단편'], genre2: '단편🏃‍♀️' },
+      { keys: ['청소년', '학교', '고등학생', '교실', '성장'], tags: ['청소년', '성장소설'], genre2: '청소년🏫' },
+      { keys: ['질병', '암', '투병', '병원', '만성질환', '통증', '신체', '노화'], tags: ['투병기', '신체', '통증'], genre2: '' },
+      { keys: ['기억', '추억', '과거', '시간'], tags: ['기억'], genre2: '' },
+      { keys: ['예술', '그림', '음악', '영화', '사진'], tags: ['예술'], genre2: '' },
+      { keys: ['일본', '도쿄', '교토', '오사카'], tags: ['일본'], genre2: '' }
+    ];
+
+    const GENRE_GRADIENTS = {
+      '소설': 'from-slate-700 via-slate-800 to-zinc-900',
+      '에세이': 'from-amber-600 via-orange-700 to-stone-800',
+      '인문': 'from-indigo-700 via-blue-800 to-slate-900',
+      '과학': 'from-cyan-700 via-teal-800 to-slate-900',
+      '시': 'from-rose-700 via-pink-800 to-stone-900',
+      '정치/사회': 'from-red-800 via-rose-900 to-zinc-900',
+      '희곡': 'from-purple-700 via-violet-800 to-slate-900',
+      '자기계발': 'from-emerald-700 via-teal-800 to-slate-900',
+      '경영': 'from-blue-700 via-sky-800 to-slate-900',
+      '경제': 'from-amber-700 via-yellow-800 to-stone-900',
+      '불교경전': 'from-stone-600 via-amber-800 to-stone-900'
+    };
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      applySetupLinkFromHash();
+      initTheme();
+      loadBooks();
+      populateFilterDropdowns();
+      initAddFormDefaults();
+      applyFilters();
+      loadAppsScriptUrlUI();
+      renderMoodChips();
+      if (isApiConfigured()) {
+        syncFromGoogleSheet(true);
+      } else {
+        switchTab('add');
+        document.getElementById('apiSettingsPanel').classList.remove('hidden');
+        showToast('처음 한 번 Apps Script URL과 접속 토큰을 입력해 주세요.');
+      }
+    });
+
+    function initTheme() {
+      try {
+        const isDark = localStorage.getItem(THEME_STORAGE_KEY) === 'true';
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+          document.getElementById('iconSun').classList.remove('hidden');
+          document.getElementById('iconMoon').classList.add('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('iconSun').classList.toggle('hidden', !isDark);
+      document.getElementById('iconMoon').classList.toggle('hidden', isDark);
+      try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'true' : 'false'); } catch (e) {}
+      if (!document.getElementById('view-stats').classList.contains('hidden')) {
+        renderAllStats();
+      }
+    }
+
+    function loadBooks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            books = parsed;
+            updateHeaderCount();
+            return;
+          }
+        }
+      } catch (e) {}
+      books = JSON.parse(JSON.stringify(INITIAL_DATA.books));
+      updateHeaderCount();
+    }
+
+    function saveBooks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+      } catch (e) {}
+      updateHeaderCount();
+    }
+
+    function updateHeaderCount() {
+      document.getElementById('headerBookCount').textContent = `${books.length}권`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      ['library', 'add', 'stats'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+        const btn = document.getElementById(`tab-${v}`);
+        if (v === tab) {
+          btn.classList.add('border-nike-ink', 'dark:border-white', 'text-nike-ink', 'dark:text-white');
+          btn.classList.remove('border-transparent', 'text-nike-mute', 'dark:text-gray-400');
+        } else {
+          btn.classList.remove('border-nike-ink', 'dark:border-white', 'text-nike-ink', 'dark:text-white');
+          btn.classList.add('border-transparent', 'text-nike-mute', 'dark:text-gray-400');
+        }
+      });
+      if (tab === 'stats') {
+        renderAllStats();
+      }
+    }
+
+    // ==================== COVER RENDERING & NAVER FETCHING ====================
+    function renderCoverHtml(b, sizeClass = 'w-20 h-28') {
+      if (b.cover) {
+        return `<div class="${sizeClass} rounded-xl overflow-hidden shrink-0 book-spine-shadow bg-gray-200 dark:bg-apple-darkElevated relative">
+          <img src="${escapeHtml(b.cover)}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div style="display:none" class="w-full h-full bg-gradient-to-br ${GENRE_GRADIENTS[b.genre1] || 'from-slate-700 to-zinc-900'} p-2 flex-col justify-between text-white">
+            <span class="text-[9px] font-semibold leading-tight line-clamp-3 opacity-95">${escapeHtml(b.title)}</span>
+            <span class="text-[8px] opacity-75 truncate">${escapeHtml(b.author || '')}</span>
+          </div>
+        </div>`;
+      }
+      const grad = GENRE_GRADIENTS[b.genre1] || 'from-slate-700 via-slate-800 to-zinc-900';
+      return `<div class="${sizeClass} rounded-xl overflow-hidden shrink-0 book-spine-shadow bg-gradient-to-br ${grad} p-2 flex flex-col justify-between text-white">
+        <span class="text-[10px] font-semibold leading-tight line-clamp-4 opacity-95">${escapeHtml(b.title)}</span>
+        <span class="text-[8px] opacity-75 truncate">${escapeHtml(b.author || '')}</span>
+      </div>`;
+    }
+
+    async function searchKakaoViaAppsScript(query) {
+      const json = await api('search', { q: query });
+      return (json.items || []).map(it => ({
+        source: 'kakao',
+        title: String(it.title || '').trim(),
+        authorRaw: Array.isArray(it.authors) ? it.authors.join(', ') : '',
+        translatorRaw: Array.isArray(it.translators) ? it.translators.join(', ') : '',
+        publisher: it.publisher || '',
+        pubYear: (it.datetime || '').slice(0, 4),
+        cover: it.thumbnail || '',
+        description: String(it.contents || '').replace(/\s+/g, ' ').trim(),
+        isbn: it.isbn || ''
+      }));
+    }
+
+    async function batchFetchMissingCovers() {
+      if (!isApiConfigured()) {
+        showToast('먼저 책 추가 > API 키 설정에서 Apps Script URL과 토큰을 등록해 주세요.');
+        return;
+      }
+      const targets = filteredBooks.slice(0, displayLimit).filter(b => !b.cover);
+      if (targets.length === 0) {
+        showToast('현재 화면의 모든 도서에 표지가 이미 있습니다.');
+        return;
+      }
+      const btn = document.getElementById('btnFetchCovers');
+      btn.disabled = true;
+      btn.textContent = `불러오는 중 (0/${targets.length})`;
+      let found = 0;
+      for (let i = 0; i < targets.length; i++) {
+        const b = targets[i];
+        try {
+          const items = await searchKakaoViaAppsScript(`${b.title} ${b.author || ''}`.trim());
+          if (items.length > 0 && items[0].cover) {
+            b.cover = items[0].cover;
+            found++;
+          }
+        } catch (e) {}
+        btn.textContent = `불러오는 중 (${i + 1}/${targets.length})`;
+      }
+      saveBooks();
+      renderLibrary();
+      btn.disabled = false;
+      btn.textContent = '표지 불러오기';
+      const updatedCovers = targets.filter(b => b.cover).map(b => ({ title: b.title, date: b.date, cover: b.cover }));
+      if (updatedCovers.length > 0) {
+        try {
+          await api('updateCovers', { updates: updatedCovers });
+          showToast(`표지 ${found}건을 불러와 구글 시트(표지 열)에 저장했습니다.`);
+          return;
+        } catch (e) {
+          showToast(`표지 ${found}건을 불러왔지만 시트 저장 실패: ${e.message}`);
+          return;
+        }
+      }
+      showToast(`표지 ${found}건을 불러와 저장했습니다.`);
+    }
+
+    async function fetchSingleCoverForModal() {
+      const title = document.getElementById('editTitle').value.trim();
+      const author = document.getElementById('editAuthor').value.trim();
+      if (!title) return;
+      showToast('카카오에서 표지를 검색하는 중...');
+      try {
+        const items = await searchKakaoViaAppsScript(`${title} ${author}`.trim());
+        if (items.length > 0 && items[0].cover) {
+          document.getElementById('editCover').value = items[0].cover;
+          document.getElementById('modalCoverBox').innerHTML = `<img src="${escapeHtml(items[0].cover)}" alt="" class="w-full h-full object-cover" />`;
+          showToast('표지를 찾았습니다. 수정 저장을 눌러 반영하세요.');
+        } else {
+          showToast('일치하는 표지를 찾지 못했습니다.');
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    // ==================== DATE PARSING ====================
+    function parseDateValue(str) {
+      if (!str) return 0;
+      const parts = str.replace(/-/g, '.').split('.').map(s => parseInt(s.trim(), 10));
+      if (parts.length >= 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
+        return parts[0] * 10000 + parts[1] * 100 + parts[2];
+      }
+      return 0;
+    }
+
+    function getBookYear(str) {
+      if (!str) return '';
+      const m = str.match(/^(\d{4})/);
+      return m ? m[1] : '';
+    }
+
+    function getBookMonth(str) {
+      if (!str) return null;
+      const parts = str.replace(/-/g, '.').split('.');
+      if (parts.length >= 2) {
+        const m = parseInt(parts[1], 10);
+        return (m >= 1 && m <= 12) ? m : null;
+      }
+      return null;
+    }
+
+    function formatRatingBadge(r) {
+      if (r === 0) return '🕳️';
+      return '⭐'.repeat(Math.max(1, Math.min(5, r)));
+    }
+
+    // ==================== LIBRARY FILTERS & RENDER ====================
+    function populateFilterDropdowns() {
+      const years = [...new Set(books.map(b => getBookYear(b.date)).filter(Boolean))].sort((a, b) => b - a);
+      const ySel = document.getElementById('filterYear');
+      const curY = ySel.value;
+      ySel.innerHTML = '<option value="">모든 연도</option>' + years.map(y => `<option value="${y}">${y}년</option>`).join('');
+      if (years.includes(curY)) ySel.value = curY;
+
+      const genres = [...new Set(books.map(b => b.genre1).filter(Boolean))].sort();
+      const gSel = document.getElementById('filterGenre');
+      const curG = gSel.value;
+      gSel.innerHTML = '<option value="">모든 장르</option>' + genres.map(g => `<option value="${g}">${g}</option>`).join('');
+      if (genres.includes(curG)) gSel.value = curG;
+
+      const countries = [...new Set(books.map(b => b.country).filter(Boolean))].sort();
+      const cSel = document.getElementById('filterCountry');
+      const curC = cSel.value;
+      cSel.innerHTML = '<option value="">모든 국가</option>' + countries.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (countries.includes(curC)) cSel.value = curC;
+
+      const countryAll = [...new Set([...countries, ...(INITIAL_DATA.countryList || [])])].filter(Boolean).sort((a, b) => a.localeCompare(b, 'ko'));
+      ['add', 'edit'].forEach(prefix => {
+        const sel = document.getElementById(prefix + 'CountrySelect');
+        if (!sel) return;
+        sel.innerHTML = '<option value="">국가 선택</option>' +
+          countryAll.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') +
+          '<option value="__custom__">직접 입력…</option>';
+        setCountryValue(prefix, document.getElementById(prefix + 'Country').value);
+      });
+
+      const g2All = [...new Set([...(INITIAL_DATA.genre2List || []), ...books.flatMap(b => b.genre2 || [])])].filter(Boolean);
+      const g2Opts = g2All.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+      const addG2Sel = document.getElementById('addGenre2Select');
+      if (addG2Sel) addG2Sel.innerHTML = '<option value="">장르 2 선택 (복수 선택 가능)</option>' + g2Opts;
+      const editG2Sel = document.getElementById('editGenre2Select');
+      if (editG2Sel) editG2Sel.innerHTML = '<option value="">장르 2 추가/제거...</option>' + g2Opts;
+    }
+
+    // 국가: 드롭다운 선택 + '직접 입력…' 선택 시 텍스트 입력. 실제 값은 addCountry / editCountry 에 저장
+    function onCountrySelectChange(prefix) {
+      const sel = document.getElementById(prefix + 'CountrySelect');
+      const inp = document.getElementById(prefix + 'Country');
+      if (sel.value === '__custom__') {
+        inp.classList.remove('hidden');
+        inp.value = '';
+        inp.focus();
+      } else {
+        inp.classList.add('hidden');
+        inp.value = sel.value;
+      }
+    }
+
+    function setCountryValue(prefix, val) {
+      const sel = document.getElementById(prefix + 'CountrySelect');
+      const inp = document.getElementById(prefix + 'Country');
+      if (!sel || !inp) return;
+      val = String(val || '').trim();
+      inp.value = val;
+      if (!val) {
+        sel.value = '';
+        inp.classList.add('hidden');
+      } else if ([...sel.options].some(o => o.value === val)) {
+        sel.value = val;
+        inp.classList.add('hidden');
+      } else {
+        sel.value = '__custom__';
+        inp.classList.remove('hidden');
+      }
+    }
+
+    function toggleAddGenre2FromSelect(sel) {
+      const val = sel.value;
+      if (!val) return;
+      let arr = document.getElementById('addGenre2').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (arr.includes(val)) arr = arr.filter(x => x !== val);
+      else arr.push(val);
+      document.getElementById('addGenre2').value = arr.join(', ');
+      sel.value = '';
+      renderAddGenre2Chips();
+    }
+
+    function removeAddGenre2(val) {
+      let arr = document.getElementById('addGenre2').value.split(',').map(s => s.trim()).filter(Boolean);
+      arr = arr.filter(x => x !== val);
+      document.getElementById('addGenre2').value = arr.join(', ');
+      renderAddGenre2Chips();
+    }
+
+    function renderAddGenre2Chips() {
+      const arr = document.getElementById('addGenre2').value.split(',').map(s => s.trim()).filter(Boolean);
+      const el = document.getElementById('addGenre2Chips');
+      if (!el) return;
+      el.innerHTML = arr.map(g => `<button type="button" onclick="removeAddGenre2('${escapeHtml(g).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white text-xs font-medium">${escapeHtml(g)} ✕</button>`).join('');
+    }
+
+    function toggleEditGenre2FromSelect(sel) {
+      const val = sel.value;
+      if (!val) return;
+      let arr = document.getElementById('editGenre2').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (arr.includes(val)) arr = arr.filter(x => x !== val);
+      else arr.push(val);
+      document.getElementById('editGenre2').value = arr.join(', ');
+      sel.value = '';
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const gBtn = document.getElementById('btnViewGrid');
+      const tBtn = document.getElementById('btnViewTable');
+      if (mode === 'grid') {
+        gBtn.classList.add('bg-white', 'dark:bg-apple-darkElevated', 'shadow-sm');
+        gBtn.classList.remove('text-apple-secondary', 'dark:text-gray-400');
+        tBtn.classList.remove('bg-white', 'dark:bg-apple-darkElevated', 'shadow-sm');
+        tBtn.classList.add('text-apple-secondary', 'dark:text-gray-400');
+      } else {
+        tBtn.classList.add('bg-white', 'dark:bg-apple-darkElevated', 'shadow-sm');
+        tBtn.classList.remove('text-apple-secondary', 'dark:text-gray-400');
+        gBtn.classList.remove('bg-white', 'dark:bg-apple-darkElevated', 'shadow-sm');
+        gBtn.classList.add('text-apple-secondary', 'dark:text-gray-400');
+      }
+      renderLibrary();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', q.length === 0);
+
+      const y = document.getElementById('filterYear').value;
+      const g = document.getElementById('filterGenre').value;
+      const r = document.getElementById('filterRating').value;
+      const c = document.getElementById('filterCountry').value;
+      const sort = document.getElementById('sortSelect').value;
+
+      filteredBooks = books.filter(b => {
+        if (y && getBookYear(b.date) !== y) return false;
+        if (g && b.genre1 !== g) return false;
+        if (r !== '' && String(b.rating) !== r) return false;
+        if (c && b.country !== c) return false;
+        if (activeKeyword && !(b.keywords || []).includes(activeKeyword)) return false;
+        if (q) {
+          const hay = [b.title, b.author, b.translator, b.publisher, b.genre1, ...(b.genre2 || []), ...(b.keywords || [])].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filteredBooks.sort((a, b) => {
+        if (sort === 'date-desc') return parseDateValue(b.date) - parseDateValue(a.date) || b.id - a.id;
+        if (sort === 'date-asc') return parseDateValue(a.date) - parseDateValue(b.date) || a.id - b.id;
+        if (sort === 'rating-desc') return b.rating - a.rating || parseDateValue(b.date) - parseDateValue(a.date);
+        if (sort === 'rating-asc') return a.rating - b.rating || parseDateValue(b.date) - parseDateValue(a.date);
+        if (sort === 'pages-desc') return (b.pages || 0) - (a.pages || 0);
+        if (sort === 'title-asc') return (a.title || '').localeCompare(b.title || '', 'ko');
+        return 0;
+      });
+
+      displayLimit = 36;
+      const hasAnyFilter = !!(q || y || g || r !== '' || c || activeKeyword);
+      document.getElementById('resetFiltersBtn').classList.toggle('hidden', !hasAnyFilter);
+      document.getElementById('activeKeywordPill').classList.toggle('hidden', !activeKeyword);
+      document.getElementById('activeKeywordText').textContent = activeKeyword;
+
+      renderLibrary();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      applyFilters();
+    }
+
+    function filterByKeyword(kw) {
+      activeKeyword = kw;
+      switchTab('library');
+      applyFilters();
+    }
+
+    function clearKeywordFilter() {
+      activeKeyword = '';
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterYear').value = '';
+      document.getElementById('filterGenre').value = '';
+      document.getElementById('filterRating').value = '';
+      document.getElementById('filterCountry').value = '';
+      activeKeyword = '';
+      applyFilters();
+    }
+
+    function loadMoreBooks() {
+      displayLimit += 48;
+      renderLibrary();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderLibrary() {
+      const total = filteredBooks.length;
+      const totalPages = filteredBooks.reduce((s, b) => s + (b.pages || 0), 0);
+      document.getElementById('resultSummary').textContent = `검색 결과 ${total}권 · ${totalPages.toLocaleString()}페이지`;
+
+      const slice = filteredBooks.slice(0, displayLimit);
+      const gridEl = document.getElementById('libraryGrid');
+      const tableWrap = document.getElementById('libraryTableWrap');
+      const loadWrap = document.getElementById('loadMoreWrap');
+
+      if (total > displayLimit) {
+        loadWrap.classList.remove('hidden');
+        document.getElementById('remainingCount').textContent = total - displayLimit;
+      } else {
+        loadWrap.classList.add('hidden');
+      }
+
+      if (viewMode === 'grid') {
+        gridEl.classList.remove('hidden');
+        tableWrap.classList.add('hidden');
+        if (slice.length === 0) {
+          gridEl.innerHTML = `<div class="col-span-full text-center py-16 text-sm text-apple-secondary dark:text-gray-400">조건에 맞는 도서가 없습니다.</div>`;
+          return;
+        }
+        const notionTagBg = ['bg-[#E6E0F5] text-[#391C57]', 'bg-[#FFE8D4] text-[#793400]', 'bg-[#D9F3E1] text-[#115524]', 'bg-[#DCECFA] text-[#004A8F]'];
+        gridEl.innerHTML = slice.map(b => {
+          const g2 = (b.genre2 || []).map(x => `<span class="px-2 py-0.5 rounded bg-[#F6F5F4] dark:bg-[#2A2A2A] text-[11px] text-[#5D5B54] dark:text-gray-300">${escapeHtml(x)}</span>`).join('');
+          const kws = (b.keywords || []).slice(0, 4).map((k, idx) => `<button type="button" onclick="event.stopPropagation(); filterByKeyword('${escapeHtml(k).replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded ${notionTagBg[idx % notionTagBg.length]} dark:bg-[#2A2A2A] dark:text-gray-200 text-[11px] font-medium hover:opacity-80 transition-opacity">#${escapeHtml(k)}</button>`).join('');
+          return `
+            <article onclick="openBookModal(${b.id})" class="apple-card cursor-pointer bg-white dark:bg-[#202020] p-4 flex flex-col justify-between gap-3">
+              <div class="flex gap-3.5 items-start">
+                <div class="bg-[#F6F5F4] dark:bg-[#2A2A2A] p-1.5 rounded-lg shrink-0">
+                  ${renderCoverHtml(b, 'w-16 h-24')}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2 text-[11px] text-[#787671] dark:text-gray-400 mb-1">
+                    <span>${escapeHtml(b.date)}</span>
+                    <span class="shrink-0">${formatRatingBadge(b.rating)}</span>
+                  </div>
+                  <h3 class="font-semibold text-sm sm:text-base leading-snug line-clamp-2 text-[#1A1A1A] dark:text-white">${escapeHtml(b.title)}</h3>
+                  <p class="text-xs text-[#5D5B54] dark:text-gray-400 mt-1 truncate">
+                    ${escapeHtml(b.author || '저자 미상')}${b.translator ? ` · ${escapeHtml(b.translator)} 옮김` : ''}
+                  </p>
+                  <p class="text-[11px] text-[#787671] dark:text-gray-400 mt-0.5 truncate">
+                    ${escapeHtml(b.publisher || '')}${b.pubYear ? ` (${b.pubYear})` : ''}
+                  </p>
+                </div>
+              </div>
+              <div class="space-y-2 pt-2 border-t border-[#EDE9E4] dark:border-white/10">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  ${b.genre1 ? `<span class="px-2 py-0.5 rounded bg-[#FDE0EC] text-[#A02E6D] dark:bg-pink-900/40 dark:text-pink-200 font-semibold">${escapeHtml(b.genre1)}</span>` : ''}
+                  ${g2}
+                  <span class="text-[#787671] dark:text-gray-400 ml-auto">${b.country ? escapeHtml(b.country) + ' · ' : ''}${b.pages || 0}p</span>
+                </div>
+                ${kws ? `<div class="flex flex-wrap gap-1">${kws}</div>` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        gridEl.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+        const tbody = document.getElementById('libraryTableBody');
+        if (slice.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="9" class="text-center py-12 text-apple-secondary">조건에 맞는 도서가 없습니다.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = slice.map(b => `
+          <tr onclick="openBookModal(${b.id})" class="cursor-pointer hover:bg-apple-bg/70 dark:hover:bg-apple-darkElevated/50 transition-colors">
+            <td class="py-2 px-4">${renderCoverHtml(b, 'w-8 h-12')}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap text-xs text-apple-secondary">${escapeHtml(b.date)}</td>
+            <td class="py-2.5 px-4 font-medium max-w-xs truncate">${escapeHtml(b.title)}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap text-xs text-apple-secondary">${escapeHtml(b.author)}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap text-xs">${formatRatingBadge(b.rating)}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap text-xs">${escapeHtml(b.genre1)}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap text-xs text-apple-secondary">${escapeHtml(b.country)}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap text-xs text-right tabular-nums">${b.pages || 0}</td>
+            <td class="py-2.5 px-4 text-xs text-apple-blue dark:text-blue-300 max-w-xs truncate">${(b.keywords || []).join(', ')}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // ==================== ADD BOOK & APPS SCRIPT NAVER SEARCH ====================
+    function initAddFormDefaults() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('addDate').value = `${yyyy}-${mm}-${dd}`;
+      selectAddRating(3);
+    }
+
+    function updateAddCoverPreview() {
+      const url = document.getElementById('addCoverUrl').value.trim();
+      const wrap = document.getElementById('addCoverPreviewWrap');
+      if (url) {
+        wrap.innerHTML = `<img src="${escapeHtml(url)}" alt="" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=text-xl>📖</span>'" />`;
+      } else {
+        wrap.innerHTML = `<span class="text-xl">📖</span>`;
+      }
+    }
+
+    function selectAddRating(val) {
+      document.getElementById('addRatingVal').value = val;
+      document.querySelectorAll('#addRatingPicker .rate-btn').forEach(btn => {
+        const active = parseInt(btn.dataset.val, 10) === val;
+        if (active) {
+          btn.classList.add('bg-white', 'dark:bg-apple-darkCard', 'shadow-sm', 'font-semibold');
+        } else {
+          btn.classList.remove('bg-white', 'dark:bg-apple-darkCard', 'shadow-sm', 'font-semibold');
+        }
+      });
+    }
+
+    function toggleApiSettings() {
+      document.getElementById('apiSettingsPanel').classList.toggle('hidden');
+    }
+
+
+    function getAppsScriptUrl() {
+      try { return (localStorage.getItem(APPS_SCRIPT_URL_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function getAppToken() {
+      try { return (localStorage.getItem(APP_TOKEN_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+
+    // 설정 링크: https://bamidary.github.io/booklog/#setup=... (# 뒤는 서버로 전송되지 않는다)
+    function encodeSetup(obj) {
+      const bytes = new TextEncoder().encode(JSON.stringify(obj));
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSetup(str) {
+      const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64 + '==='.slice((b64.length + 3) % 4));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function applySetupLinkFromHash() {
+      const h = location.hash || '';
+      if (!h.startsWith('#setup=')) return;
+      try {
+        const cfg = decodeSetup(h.slice(7));
+        if (cfg && cfg.u && cfg.t) {
+          localStorage.setItem(APPS_SCRIPT_URL_KEY, String(cfg.u).trim());
+          localStorage.setItem(APP_TOKEN_KEY, String(cfg.t).trim());
+          setTimeout(() => showToast('설정 링크로 연결 정보를 저장했어요.'), 300);
+        }
+      } catch (e) {
+        setTimeout(() => showToast('설정 링크를 읽지 못했어요.'), 300);
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    function copySetupLink() {
+      const u = document.getElementById('appsScriptUrlInput').value.trim() || getAppsScriptUrl();
+      const t = document.getElementById('appTokenInput').value.trim() || getAppToken();
+      if (!u || !t) {
+        showToast('URL과 토큰을 먼저 입력해 주세요.');
+        return;
+      }
+      const link = location.origin + location.pathname + '#setup=' + encodeSetup({ u, t });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link)
+          .then(() => showToast('설정 링크를 복사했어요. 다른 기기에서 한 번 열면 됩니다.'))
+          .catch(() => window.prompt('이 링크를 복사하세요', link));
+      } else {
+        window.prompt('이 링크를 복사하세요', link);
+      }
+    }
+
+    function isApiConfigured() {
+      return !!(getAppsScriptUrl() && getAppToken());
+    }
+
+    // Apps Script API 호출: 토큰은 주소가 아니라 요청 본문에 실어 보낸다.
+    async function api(action, payload = {}) {
+      const url = getAppsScriptUrl();
+      const token = getAppToken();
+      if (!url || !token) {
+        throw new Error('책 추가 > API 키 설정에서 Apps Script URL과 토큰을 먼저 입력해 주세요.');
+      }
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({}, payload, { token, action }))
+      });
+      if (!res.ok) throw new Error('Apps Script HTTP ' + res.status);
+      let json;
+      try { json = await res.json(); } catch (e) { throw new Error('Apps Script 응답을 읽지 못했습니다. URL을 확인해 주세요.'); }
+      if (!json || !json.ok) throw new Error((json && json.error) || '요청에 실패했습니다.');
+      return json;
+    }
+
+    function getGeminiApiKey() {
+      try { return (localStorage.getItem(GEMINI_API_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function loadAppsScriptUrlUI() {
+      document.getElementById('appsScriptUrlInput').value = getAppsScriptUrl();
+      document.getElementById('appTokenInput').value = getAppToken();
+      document.getElementById('geminiApiKeyInput').value = getGeminiApiKey();
+    }
+
+    function saveAppsScriptUrl() {
+      const val = document.getElementById('appsScriptUrlInput').value.trim();
+      const gval = document.getElementById('geminiApiKeyInput').value.trim();
+      const tval = document.getElementById('appTokenInput').value.trim();
+      try {
+        localStorage.setItem(APPS_SCRIPT_URL_KEY, val);
+        localStorage.setItem(APP_TOKEN_KEY, tval);
+        localStorage.setItem(GEMINI_API_KEY_STORAGE, gval);
+      } catch (e) {}
+      document.getElementById('apiSettingsPanel').classList.add('hidden');
+      showToast('API 설정이 저장되었습니다.');
+      if (val && tval) syncFromGoogleSheet();
+    }
+
+    let __searchDebounceTimer = null;
+    function debouncedBookSearch() {
+      clearTimeout(__searchDebounceTimer);
+      const q = document.getElementById('kakaoQueryInput').value.trim();
+      if (q.length < 2) return;
+      __searchDebounceTimer = setTimeout(() => {
+        executeBookSearch(q);
+      }, 380);
+    }
+
+
+    async function handleBookSearch(e) {
+      e.preventDefault();
+      const query = document.getElementById('kakaoQueryInput').value.trim();
+      if (!query) {
+        showToast('검색할 책 제목이나 저자를 입력하세요.');
+        return;
+      }
+      await executeBookSearch(query);
+    }
+
+    async function executeBookSearch(query) {
+      const listEl = document.getElementById('searchResultsList');
+      const badgeEl = document.getElementById('searchSourceBadge');
+      listEl.innerHTML = `<div class="text-center py-10 text-xs text-apple-secondary">카카오 책 DB에서 검색하는 중...</div>`;
+      badgeEl.classList.add('hidden');
+
+      try {
+        const items = await searchKakaoViaAppsScript(query);
+        if (items.length > 0) {
+          badgeEl.textContent = `카카오 책 검색 결과 (${items.length}건)`;
+          badgeEl.classList.remove('hidden');
+          renderSearchResults(items);
+        } else {
+          listEl.innerHTML = `<div class="text-center py-8 text-xs text-apple-secondary">일치하는 도서가 없습니다.</div>`;
+        }
+      } catch (err) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 px-3 text-xs text-apple-secondary dark:text-gray-400 space-y-2">
+            <p class="font-medium text-red-500">${escapeHtml(err.message)}</p>
+            <p>상단의 <strong>API 키 설정</strong>을 눌러 Google Apps Script 웹 앱 URL을 먼저 연결해 주세요.</p>
+          </div>`;
+      }
+    }
+
+    function renderSearchResults(items) {
+      window.__lastSearchItems = items;
+      const listEl = document.getElementById('searchResultsList');
+      listEl.innerHTML = items.map((it, idx) => `
+        <div class="p-3 rounded-xl bg-apple-bg dark:bg-apple-darkElevated flex gap-3 items-start border border-black/5 dark:border-white/5">
+          ${it.cover ? `<img src="${escapeHtml(it.cover)}" alt="" class="w-12 h-16 object-cover rounded-lg shadow-sm shrink-0 bg-gray-200" />` : `<div class="w-12 h-16 rounded-lg bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-lg shrink-0">📖</div>`}
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="text-xs font-semibold line-clamp-1">${escapeHtml(it.title)}</div>
+            <div class="text-[11px] text-apple-secondary dark:text-gray-400 truncate">${escapeHtml(it.authorRaw)} · ${escapeHtml(it.publisher)} ${it.pubYear ? `(${escapeHtml(it.pubYear)})` : ''}</div>
+            <p class="text-[11px] text-apple-secondary dark:text-gray-400 line-clamp-2 leading-snug">${escapeHtml(it.description || '책 소개 정보 없음')}</p>
+            <div class="pt-1">
+              <button type="button" onclick="applySearchResult(${idx})" class="px-2.5 py-1 rounded-lg rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white text-[11px] font-medium hover:bg-apple-blueHover transition-colors">
+                선택 & 태그 자동 추천
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function applySearchResult(idx) {
+      const it = window.__lastSearchItems && window.__lastSearchItems[idx];
+      if (!it) return;
+
+      const cleanTitle = it.title.trim();
+      const cleanAuthor = it.authorRaw.trim();
+      const cleanTrans = (it.translatorRaw || '').trim();
+      // Kakao returns space-separated ISBN10 and ISBN13; prefer 13-digit
+      const isbnParts = String(it.isbn || '').trim().split(/\s+/);
+      const isbn13 = isbnParts.find(x => x.length === 13) || isbnParts[0] || '';
+
+      document.getElementById('addTitle').value = cleanTitle;
+      document.getElementById('addAuthor').value = cleanAuthor;
+      document.getElementById('addTranslator').value = cleanTrans;
+      document.getElementById('addPublisher').value = it.publisher || '';
+      document.getElementById('addPubYear').value = it.pubYear || '';
+      document.getElementById('addIsbn').value = isbn13;
+      document.getElementById('addCoverUrl').value = it.cover || '';
+      window.__lastBookDesc = it.description || '';
+      updateAddCoverPreview();
+
+      // Match author country from existing BookLog records first
+      const existingAuthorMatch = books.find(b => b.author && cleanAuthor && b.author.includes(cleanAuthor.split(',')[0].trim()) && b.country);
+      if (existingAuthorMatch) {
+        setCountryValue('add', existingAuthorMatch.country);
+      } else if (!cleanTrans && /[가-힣]/.test(cleanAuthor)) {
+        setCountryValue('add', '한국');
+      }
+
+      runAutoTagRecommendation(cleanTitle, '', window.__lastBookDesc);
+      await enrichWithGeminiAI(cleanTitle, cleanAuthor, window.__lastBookDesc);
+    }
+
+    async function runAutoTagFromForm() {
+      const title = document.getElementById('addTitle').value.trim();
+      const author = document.getElementById('addAuthor').value.trim();
+      if (!title) {
+        showToast('분석할 책 제목을 먼저 입력해 주세요.');
+        return;
+      }
+      runAutoTagRecommendation(title, '', window.__lastBookDesc || '');
+      await enrichWithGeminiAI(title, author, window.__lastBookDesc || '');
+    }
+
+    async function enrichWithGeminiAI(title, author, desc) {
+      const gKey = getGeminiApiKey();
+      if (!gKey) {
+        showToast('도서 정보를 채우고 기본 태그를 추천했습니다. (Gemini API 키 설정 시 AI 국적·태그 추천 활성화)');
+        return;
+      }
+      const hintEl = document.getElementById('recommendedGenreHint');
+      hintEl.textContent = '✨ Gemini AI가 저자 국적, 장르, 키워드와 분위기를 분석하는 중...';
+      try {
+        const prompt = `도서 제목: "${title}", 저자: "${author}", 소개: "${desc}".
+다음 JSON 형식으로만 정확히 답변해:
+{"country":"저자의 국적(한국어 예: 한국, 미국, 일본, 영국, 프랑스 등)","genre1":"소설|에세이|인문|과학|시|정치/사회|희곡|자기계발|경영|경제 중 하나","pages":예상페이지정수또는null,"keywords":["핵심주제키워드 5~7개"],"moods":["음산|명랑|건조|서늘|서정적|비극적|긴장감|몽환적|기괴|유머|따뜻함|암울|슬픔|먹먹함|여운|쓸쓸함|처연함|묵직함|담담함|날카로움|냉소적|시니컬|지성적|통쾌함|희망적 중 어울리는 2~3개"]}`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(gKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+        const data = await res.json();
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(text);
+
+        if (parsed.country) {
+          setCountryValue('add', parsed.country);
+        }
+        if (parsed.genre1) {
+          const sel = document.getElementById('addGenre1');
+          if ([...sel.options].some(o => o.value === parsed.genre1)) {
+            sel.value = parsed.genre1;
+          }
+        }
+        if (parsed.pages && !document.getElementById('addPages').value) {
+          document.getElementById('addPages').value = parsed.pages;
+        }
+        if (Array.isArray(parsed.keywords) && parsed.keywords.length > 0) {
+          currentRecommendedTags = [...new Set([...parsed.keywords, ...currentRecommendedTags])].slice(0, 14);
+        }
+        if (Array.isArray(parsed.moods) && parsed.moods.length > 0) {
+          window.__suggestedMoods = parsed.moods;
+        }
+        renderRecommendedChips();
+        hintEl.textContent = `✨ AI 분석 완료 · 추천 장르: ${parsed.genre1 || ''}${parsed.country ? ' · 국적 자동 입력됨(' + parsed.country + ')' : ''}`;
+        showToast('Gemini AI가 국적을 채우고 키워드·분위기 태그를 추천했습니다.');
+      } catch (err) {
+        hintEl.textContent = 'AI 분석 오류: ' + err.message + ' (기본 추천 태그가 표시됩니다)';
+      }
+    }
+
+    function getTopKeywords(limit) {
+      const counts = {};
+      books.forEach(b => (b.keywords || []).forEach(k => { counts[k] = (counts[k] || 0) + 1; }));
+      return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, limit).map(x => x[0]);
+    }
+
+    function runAutoTagRecommendation(title, category, description) {
+      const fullText = `${title} ${category} ${description}`.toLowerCase();
+      const suggestedTags = new Set();
+      const suggestedGenre2 = new Set();
+
+      getTopKeywords(120).forEach(kw => {
+        if (kw.length >= 2 && fullText.includes(kw.toLowerCase())) {
+          suggestedTags.add(kw);
+        }
+      });
+
+      TOPIC_RULES.forEach(rule => {
+        if (rule.keys.some(k => fullText.includes(k))) {
+          rule.tags.forEach(t => suggestedTags.add(t));
+          if (rule.genre2) {
+            rule.genre2.split(',').map(s => s.trim()).filter(Boolean).forEach(g => suggestedGenre2.add(g));
+          }
+        }
+      });
+
+      let inferredGenre1 = '소설';
+      if (/에세이|산문|수필|일기|편지/.test(fullText)) inferredGenre1 = '에세이';
+      else if (/심리|철학|인문|사회학|역사|사상|비평/.test(fullText)) inferredGenre1 = '인문';
+      else if (/과학|물리|생물|뇌과학|양자|진화|우주/.test(fullText)) inferredGenre1 = '과학';
+      else if (/시집|현대시|\b시\b/.test(fullText)) inferredGenre1 = '시';
+      else if (/정치|사회|페미니즘|노동|불평등/.test(fullText)) inferredGenre1 = '정치/사회';
+      else if (/희곡|연극/.test(fullText)) inferredGenre1 = '희곡';
+      else if (/자기계발|습관|성공/.test(fullText)) inferredGenre1 = '자기계발';
+      else if (/경제|투자|주식|금융/.test(fullText)) inferredGenre1 = '경제';
+      else if (/경영|리더십|마케팅/.test(fullText)) inferredGenre1 = '경영';
+
+      document.getElementById('addGenre1').value = inferredGenre1;
+      if (suggestedGenre2.size > 0 && !document.getElementById('addGenre2').value) {
+        document.getElementById('addGenre2').value = [...suggestedGenre2].slice(0, 3).join(', ');
+        renderAddGenre2Chips();
+      }
+
+      const suggestedMoods = new Set();
+      MOOD_RULES.forEach(rule => {
+        if (rule.keys.some(k => fullText.includes(k))) {
+          suggestedMoods.add(rule.mood);
+        }
+      });
+
+      currentRecommendedTags = [...suggestedTags].slice(0, 14);
+      window.__suggestedMoods = [...suggestedMoods];
+
+      const chipsEl = document.getElementById('recommendedTagsChips');
+      const hintEl = document.getElementById('recommendedGenreHint');
+
+      if (currentRecommendedTags.length === 0) {
+        chipsEl.innerHTML = `<span class="text-[11px] text-apple-secondary">일치하는 주제 키워드가 없습니다. 아래 분위기 태그를 터치해 선택해 보세요.</span>`;
+      } else {
+        renderRecommendedChips();
+      }
+      renderMoodChips();
+      hintEl.textContent = `추천 장르: ${inferredGenre1}${suggestedGenre2.size ? ' · ' + [...suggestedGenre2].join(', ') : ''}`;
+    }
+
+    function renderRecommendedChips() {
+      const currentInput = document.getElementById('addKeywords').value.split(',').map(s => s.trim()).filter(Boolean);
+      const chipsEl = document.getElementById('recommendedTagsChips');
+      if (currentRecommendedTags.length > 0) {
+        chipsEl.innerHTML = currentRecommendedTags.map(tag => {
+          const selected = currentInput.includes(tag);
+          return `<button type="button" onclick="toggleRecommendedTag('${escapeHtml(tag).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-all active:scale-95 ${selected ? 'rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white shadow-sm' : 'bg-white dark:bg-apple-darkCard border border-black/10 dark:border-white/10 text-apple-text dark:text-gray-200 hover:border-apple-blue'}">${selected ? '✓ ' : '+ '}${escapeHtml(tag)}</button>`;
+        }).join('');
+      }
+      renderMoodChips();
+    }
+
+    function renderMoodChips() {
+      const currentInput = document.getElementById('addKeywords').value.split(',').map(s => s.trim()).filter(Boolean);
+      const suggested = window.__suggestedMoods || [];
+      const orderedMoods = [...new Set([...suggested, ...MOOD_PRESETS])];
+      const moodEl = document.getElementById('recommendedMoodChips');
+      moodEl.innerHTML = orderedMoods.map(mood => {
+        const selected = currentInput.includes(mood);
+        const isRec = suggested.includes(mood);
+        return `<button type="button" onclick="toggleRecommendedTag('${escapeHtml(mood).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-medium transition-all active:scale-95 ${selected ? 'bg-indigo-600 text-white shadow-sm' : isRec ? 'bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-200' : 'bg-white dark:bg-apple-darkCard border border-black/10 dark:border-white/10 text-apple-secondary dark:text-gray-300 hover:border-indigo-400'}">${selected ? '✓ ' : (isRec ? '★ ' : '+ ')}${escapeHtml(mood)}</button>`;
+      }).join('');
+    }
+
+    function toggleRecommendedTag(tag) {
+      let arr = document.getElementById('addKeywords').value.split(',').map(s => s.trim()).filter(Boolean);
+      if (arr.includes(tag)) {
+        arr = arr.filter(x => x !== tag);
+      } else {
+        arr.push(tag);
+      }
+      document.getElementById('addKeywords').value = arr.join(', ');
+      renderRecommendedChips();
+    }
+
+    function resetAddForm() {
+      document.getElementById('addBookForm').reset();
+      document.getElementById('addCoverUrl').value = '';
+      document.getElementById('addIsbn').value = '';
+      document.getElementById('addGenre2').value = '';
+      renderAddGenre2Chips();
+      setCountryValue('add', '');
+      window.__lastBookDesc = '';
+      updateAddCoverPreview();
+      window.__suggestedMoods = [];
+      currentRecommendedTags = [];
+      document.getElementById('recommendedTagsChips').innerHTML = '<span class="text-[11px] text-apple-secondary">책을 선택하거나 \'✨ 태그 자동 추천\'을 누르면 AI가 태그를 추천합니다.</span>';
+      document.getElementById('recommendedGenreHint').textContent = '';
+      renderMoodChips();
+      initAddFormDefaults();
+    }
+
+    async function submitNewBook(e) {
+      e.preventDefault();
+      const rawDate = document.getElementById('addDate').value;
+      const dParts = rawDate.split('-');
+      const formattedDate = dParts.length === 3 ? `${dParts[0]}.${parseInt(dParts[1], 10)}.${parseInt(dParts[2], 10)}` : rawDate;
+
+      const rating = parseInt(document.getElementById('addRatingVal').value, 10);
+      const newId = books.reduce((m, b) => Math.max(m, b.id), 0) + 1;
+      const yearBooksCount = books.filter(b => getBookYear(b.date) === dParts[0]).length + 1;
+
+      const newBook = {
+        id: newId,
+        no: String(yearBooksCount),
+        date: formattedDate,
+        title: document.getElementById('addTitle').value.trim(),
+        author: document.getElementById('addAuthor').value.trim(),
+        rating: isNaN(rating) ? 3 : rating,
+        ratingStr: formatRatingBadge(isNaN(rating) ? 3 : rating),
+        translator: document.getElementById('addTranslator').value.trim(),
+        publisher: document.getElementById('addPublisher').value.trim(),
+        pubYear: parseInt(document.getElementById('addPubYear').value, 10) || null,
+        genre1: document.getElementById('addGenre1').value,
+        genre2: document.getElementById('addGenre2').value.split(',').map(s => s.trim()).filter(Boolean),
+        country: document.getElementById('addCountry').value.trim(),
+        pages: parseInt(document.getElementById('addPages').value, 10) || 0,
+        keywords: document.getElementById('addKeywords').value.split(',').map(s => s.trim()).filter(Boolean),
+        cover: document.getElementById('addCoverUrl').value.trim(),
+        isbn: document.getElementById('addIsbn').value.trim()
+      };
+
+      books.unshift(newBook);
+      saveBooks();
+      populateFilterDropdowns();
+      resetAddForm();
+      switchTab('library');
+      applyFilters();
+
+      try {
+        await api('add', { book: newBook });
+        showToast(`'${newBook.title}' 저장 및 구글 시트(Database) 반영 완료!`);
+      } catch (err) {
+        showToast(`'${newBook.title}'은(는) 이 기기에만 저장됐어요. 시트 저장 실패: ${err.message}`);
+      }
+    }
+
+    // ==================== BOOK DETAIL / EDIT MODAL ====================
+    function openBookModal(id) {
+      const b = books.find(x => x.id === id);
+      if (!b) return;
+      deleteConfirmArmed = false;
+      document.getElementById('btnDeleteBook').textContent = '삭제';
+
+      document.getElementById('editId').value = b.id;
+      document.getElementById('modalCoverBox').innerHTML = renderCoverHtml(b, 'w-16 h-24');
+      document.getElementById('modalGenreBadge').textContent = [b.genre1, ...(b.genre2 || [])].filter(Boolean).join(' · ') || '도서';
+      document.getElementById('modalTitleView').textContent = b.title;
+      document.getElementById('modalAuthorView').textContent = `${b.author || '저자 미상'}${b.publisher ? ' · ' + b.publisher : ''}`;
+
+      document.getElementById('editCover').value = b.cover || '';
+      document.getElementById('editTitle').value = b.title;
+      document.getElementById('editAuthor').value = b.author || '';
+      document.getElementById('editTranslator').value = b.translator || '';
+      document.getElementById('editDate').value = b.date || '';
+      document.getElementById('editRating').value = String(b.rating);
+      document.getElementById('editPublisher').value = b.publisher || '';
+      document.getElementById('editPages').value = b.pages || 0;
+      document.getElementById('editGenre1').value = b.genre1 || '';
+      setCountryValue('edit', b.country || '');
+      document.getElementById('editGenre2').value = (b.genre2 || []).join(', ');
+      document.getElementById('editKeywords').value = (b.keywords || []).join(', ');
+
+      document.getElementById('bookModal').classList.remove('hidden');
+    }
+
+    function closeBookModal() {
+      document.getElementById('bookModal').classList.add('hidden');
+    }
+
+    async function saveEditedBook(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('editId').value, 10);
+      const idx = books.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const origTitle = books[idx].title;
+      const origDate = books[idx].date;
+
+      const r = parseInt(document.getElementById('editRating').value, 10);
+      books[idx] = {
+        ...books[idx],
+        cover: document.getElementById('editCover').value.trim(),
+        title: document.getElementById('editTitle').value.trim(),
+        author: document.getElementById('editAuthor').value.trim(),
+        translator: document.getElementById('editTranslator').value.trim(),
+        date: document.getElementById('editDate').value.trim(),
+        rating: r,
+        ratingStr: formatRatingBadge(r),
+        publisher: document.getElementById('editPublisher').value.trim(),
+        pages: parseInt(document.getElementById('editPages').value, 10) || 0,
+        genre1: document.getElementById('editGenre1').value.trim(),
+        country: document.getElementById('editCountry').value.trim(),
+        genre2: document.getElementById('editGenre2').value.split(',').map(s => s.trim()).filter(Boolean),
+        keywords: document.getElementById('editKeywords').value.split(',').map(s => s.trim()).filter(Boolean)
+      };
+
+      saveBooks();
+      populateFilterDropdowns();
+      applyFilters();
+      closeBookModal();
+      try {
+        await api('update', { origTitle, origDate, book: books[idx] });
+        showToast('수정 내용이 구글 시트에도 반영되었습니다.');
+      } catch (err) {
+        showToast('이 기기에서만 수정됐어요. 시트 반영 실패: ' + err.message);
+      }
+    }
+
+    async function confirmDeleteBook() {
+      const btn = document.getElementById('btnDeleteBook');
+      if (!deleteConfirmArmed) {
+        deleteConfirmArmed = true;
+        btn.textContent = '정말 삭제할까요? (클릭)';
+        return;
+      }
+      const id = parseInt(document.getElementById('editId').value, 10);
+      const target = books.find(x => x.id === id);
+      books = books.filter(x => x.id !== id);
+      saveBooks();
+      populateFilterDropdowns();
+      applyFilters();
+      closeBookModal();
+      if (!target) return;
+      try {
+        await api('delete', { title: target.title, date: target.date });
+        showToast('구글 시트에서도 삭제되었습니다.');
+      } catch (err) {
+        showToast('이 기기에서만 삭제됐어요. 시트 삭제 실패: ' + err.message);
+      }
+    }
+
+    // ==================== ANALYTICS & CHARTS ====================
+    function getChartColors() {
+      const dark = document.documentElement.classList.contains('dark');
+      return {
+        text: dark ? '#E6E6E4' : '#37352F',
+        muted: dark ? '#9B9A97' : '#787671',
+        grid: dark ? 'rgba(255,255,255,0.08)' : '#EDE9E4',
+        blue: '#6B5CE7',
+        indigo: '#9ECBF5',
+        teal: '#A8DEC2',
+        green: '#BBEAD0',
+        orange: '#C96A32',
+        pink: '#F7C6DA',
+        purple: '#D5C7F7',
+        peach: '#FAD3B4',
+        yellow: '#F7E396',
+        gold: '#DDA84B'
+      };
+    }
+
+    function destroyChart(key) {
+      if (chartInstances[key]) {
+        chartInstances[key].destroy();
+        delete chartInstances[key];
+      }
+    }
+
+    function renderAllStats() {
+      const totalBooks = books.length;
+      const totalPages = books.reduce((s, b) => s + (b.pages || 0), 0);
+      const ratedBooks = books.filter(b => b.rating > 0);
+      const avgRating = ratedBooks.length ? (ratedBooks.reduce((s, b) => s + b.rating, 0) / ratedBooks.length).toFixed(2) : '0.00';
+      const avgPages = totalBooks ? Math.round(totalPages / totalBooks) : 0;
+
+      const yearCounts = {};
+      const yearPages = {};
+      books.forEach(b => {
+        const y = getBookYear(b.date);
+        if (!y) return;
+        yearCounts[y] = (yearCounts[y] || 0) + 1;
+        yearPages[y] = (yearPages[y] || 0) + (b.pages || 0);
+      });
+      const yearsSorted = Object.keys(yearCounts).sort();
+      let peakYear = '-';
+      let peakCount = 0;
+      yearsSorted.forEach(y => {
+        if (yearCounts[y] > peakCount) {
+          peakCount = yearCounts[y];
+          peakYear = `${y}년 (${peakCount}권)`;
+        }
+      });
+      const fiveStars = books.filter(b => b.rating === 5).length;
+
+      document.getElementById('kpiTotalBooks').textContent = `${totalBooks.toLocaleString()}권`;
+      document.getElementById('kpiPeriodRange').textContent = yearsSorted.length ? `${yearsSorted[0]} – ${yearsSorted[yearsSorted.length - 1]}` : '-';
+      document.getElementById('kpiTotalPages').textContent = `${totalPages.toLocaleString()}p`;
+      document.getElementById('kpiAvgPages').textContent = `권당 평균 ${avgPages.toLocaleString()}p`;
+      document.getElementById('kpiAvgRating').textContent = `${avgRating} / 5.0`;
+      document.getElementById('kpiRatingSub').textContent = `평가 ${ratedBooks.length}권 (🕳️ ${totalBooks - ratedBooks.length}권 제외)`;
+      document.getElementById('kpiPeakYear').textContent = peakYear;
+      document.getElementById('kpiFiveStarCount').textContent = `⭐⭐⭐⭐⭐ 인생책 ${fiveStars}권`;
+
+      const mSel = document.getElementById('statsMonthYearSelect');
+      const curMY = mSel.value;
+      mSel.innerHTML = '<option value="all">전체 누적 (1~12월)</option>' + [...yearsSorted].reverse().map(y => `<option value="${y}">${y}년</option>`).join('');
+      if ([...yearsSorted, 'all'].includes(curMY)) mSel.value = curMY;
+
+      const c = getChartColors();
+
+      destroyChart('yearly');
+      chartInstances.yearly = new Chart(document.getElementById('chartYearly'), {
+        type: 'bar',
+        data: {
+          labels: yearsSorted.map(y => y + '년'),
+          datasets: [
+            { label: '완독 권수', data: yearsSorted.map(y => yearCounts[y]), backgroundColor: c.blue, borderRadius: 8, yAxisID: 'y' },
+            { label: '총 페이지', data: yearsSorted.map(y => yearPages[y]), type: 'line', borderColor: c.orange, backgroundColor: c.orange, tension: 0.35, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: c.text, font: { size: 11 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: c.muted } },
+            y: { position: 'left', grid: { color: c.grid }, ticks: { color: c.muted } },
+            y1: { position: 'right', grid: { display: false }, ticks: { color: c.muted } }
+          }
+        }
+      });
+
+      renderMonthlyChart();
+
+      const g1Map = {};
+      books.forEach(b => { if (b.genre1) g1Map[b.genre1] = (g1Map[b.genre1] || 0) + 1; });
+      const g1Entries = Object.entries(g1Map).sort((a, b) => b[1] - a[1]);
+      const palette = [c.indigo, c.green, c.peach, c.purple, c.pink, c.yellow, '#C7E8F9', '#E2F2D5', '#FDE2CC', '#E8DCF7', '#E5E3DF'];
+      destroyChart('genre1');
+      chartInstances.genre1 = new Chart(document.getElementById('chartGenre1'), {
+        type: 'doughnut',
+        data: {
+          labels: g1Entries.map(x => `${x[0]} (${x[1]})`),
+          datasets: [{ data: g1Entries.map(x => x[1]), backgroundColor: palette, borderWidth: 0 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { position: 'right', labels: { color: c.text, boxWidth: 10, font: { size: 11 } } } }
+        }
+      });
+
+      const rCounts = [5, 4, 3, 2, 1, 0].map(r => books.filter(b => b.rating === r).length);
+      destroyChart('rating');
+      chartInstances.rating = new Chart(document.getElementById('chartRating'), {
+        type: 'bar',
+        data: {
+          labels: ['⭐⭐⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐', '⭐⭐', '⭐', '🕳️'],
+          datasets: [{ label: '권수', data: rCounts, backgroundColor: [c.gold, '#E6BA6A', '#EED091', '#F4DFB6', '#F8ECD4', '#E5E3DF'], borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: c.grid }, ticks: { color: c.muted } },
+            y: { grid: { display: false }, ticks: { color: c.text } }
+          }
+        }
+      });
+
+      const cMap = {};
+      books.forEach(b => { if (b.country) cMap[b.country] = (cMap[b.country] || 0) + 1; });
+      const cTop = Object.entries(cMap).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      destroyChart('country');
+      chartInstances.country = new Chart(document.getElementById('chartCountry'), {
+        type: 'bar',
+        data: {
+          labels: cTop.map(x => x[0]),
+          datasets: [{ label: '권수', data: cTop.map(x => x[1]), backgroundColor: c.indigo, borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: c.grid }, ticks: { color: c.muted } },
+            y: { grid: { display: false }, ticks: { color: c.text, font: { size: 11 } } }
+          }
+        }
+      });
+
+      const g2Map = {};
+      books.forEach(b => (b.genre2 || []).forEach(g => { g2Map[g] = (g2Map[g] || 0) + 1; }));
+      const g2Top = Object.entries(g2Map).sort((a, b) => b[1] - a[1]).slice(0, 12);
+      destroyChart('genre2');
+      chartInstances.genre2 = new Chart(document.getElementById('chartGenre2'), {
+        type: 'bar',
+        data: {
+          labels: g2Top.map(x => x[0]),
+          datasets: [{ label: '권수', data: g2Top.map(x => x[1]), backgroundColor: c.purple, borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: c.grid }, ticks: { color: c.muted } },
+            y: { grid: { display: false }, ticks: { color: c.text, font: { size: 11 } } }
+          }
+        }
+      });
+
+      const pBuckets = { '200p 미만': 0, '200–349p': 0, '350–499p': 0, '500p 이상': 0 };
+      books.forEach(b => {
+        const p = b.pages || 0;
+        if (p < 200) pBuckets['200p 미만']++;
+        else if (p < 350) pBuckets['200–349p']++;
+        else if (p < 500) pBuckets['350–499p']++;
+        else pBuckets['500p 이상']++;
+      });
+      destroyChart('pages');
+      chartInstances.pages = new Chart(document.getElementById('chartPages'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(pBuckets),
+          datasets: [{ label: '권수', data: Object.values(pBuckets), backgroundColor: [c.green, c.indigo, c.peach, c.purple], borderRadius: 8 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: c.text } },
+            y: { grid: { color: c.grid }, ticks: { color: c.muted } }
+          }
+        }
+      });
+
+      const kwMap = {};
+      books.forEach(b => (b.keywords || []).forEach(k => { kwMap[k] = (kwMap[k] || 0) + 1; }));
+      const kwTop = Object.entries(kwMap).sort((a, b) => b[1] - a[1]).slice(0, 30);
+      const notionStatTags = ['bg-[#E6E0F5] text-[#391C57]', 'bg-[#FFE8D4] text-[#793400]', 'bg-[#D9F3E1] text-[#115524]', 'bg-[#DCECFA] text-[#004A8F]', 'bg-[#FDE0EC] text-[#A02E6D]'];
+      document.getElementById('statsKeywordsCloud').innerHTML = kwTop.map(([k, cnt], i) => `
+        <button type="button" onclick="filterByKeyword('${escapeHtml(k).replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded text-xs font-medium transition-opacity hover:opacity-80 ${i < 3 ? 'bg-[#5645D4] text-white' : notionStatTags[i % notionStatTags.length] + ' dark:bg-[#2A2A2A] dark:text-gray-200'}">
+          #${escapeHtml(k)} <span class="opacity-70 ml-0.5">${cnt}</span>
+        </button>
+      `).join('');
+
+      renderTopAuthorsTable(8);
+    }
+
+    function renderMonthlyChart() {
+      const selYear = document.getElementById('statsMonthYearSelect').value;
+      const mCounts = new Array(12).fill(0);
+      books.forEach(b => {
+        if (selYear !== 'all' && getBookYear(b.date) !== selYear) return;
+        const m = getBookMonth(b.date);
+        if (m) mCounts[m - 1]++;
+      });
+      const c = getChartColors();
+      destroyChart('monthly');
+      chartInstances.monthly = new Chart(document.getElementById('chartMonthly'), {
+        type: 'bar',
+        data: {
+          labels: Array.from({ length: 12 }, (_, i) => `${i + 1}월`),
+          datasets: [{ label: '완독 권수', data: mCounts, backgroundColor: c.teal, borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: c.muted } },
+            y: { grid: { color: c.grid }, ticks: { color: c.muted, stepSize: 1 } }
+          }
+        }
+      });
+    }
+
+    function filterByAuthor(authorName) {
+      resetAllFilters();
+      document.getElementById('searchInput').value = authorName;
+      switchTab('library');
+      applyFilters();
+    }
+
+    function renderTopAuthorsTable(limit) {
+      const stats = {};
+      books.forEach(b => {
+        if (!b.author) return;
+        b.author.split(',').map(s => s.trim()).filter(Boolean).forEach(name => {
+          if (!stats[name]) {
+            stats[name] = { count: 0, ratingSum: 0, ratedCount: 0, countries: {}, genres: {}, keywords: {} };
+          }
+          const st = stats[name];
+          st.count++;
+          if (b.rating > 0) {
+            st.ratingSum += b.rating;
+            st.ratedCount++;
+          }
+          if (b.country) st.countries[b.country] = (st.countries[b.country] || 0) + 1;
+          if (b.genre1) st.genres[b.genre1] = (st.genres[b.genre1] || 0) + 1;
+          (b.keywords || []).forEach(k => { st.keywords[k] = (st.keywords[k] || 0) + 1; });
+        });
+      });
+
+      const top = Object.entries(stats)
+        .sort((a, b) => b[1].count - a[1].count || (b[1].ratingSum / Math.max(1, b[1].ratedCount)) - (a[1].ratingSum / Math.max(1, a[1].ratedCount)))
+        .slice(0, limit);
+
+      const tbody = document.getElementById('topAuthorsTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = top.map(([name, st]) => {
+        const avg = st.ratedCount ? (st.ratingSum / st.ratedCount).toFixed(1) : '-';
+        const topCountry = Object.entries(st.countries).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+        const topGenre = Object.entries(st.genres).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+        const topKws = Object.entries(st.keywords).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+
+        return `
+          <tr onclick="filterByAuthor('${escapeHtml(name).replace(/'/g, "\\'")}')" class="cursor-pointer hover:bg-[#FAFAF9] dark:hover:bg-[#262626] transition-colors">
+            <td class="py-2.5 pr-3 font-medium text-[#1A1A1A] dark:text-white whitespace-nowrap">${escapeHtml(name)}</td>
+            <td class="py-2.5 px-2 whitespace-nowrap tabular-nums">
+              <span class="font-semibold text-[#5645D4] dark:text-[#9F94F7]">${st.count}권</span>
+              <span class="text-[#787671] ml-1">⭐${avg}</span>
+            </td>
+            <td class="py-2.5 px-2 whitespace-nowrap">
+              ${topCountry ? `<span class="px-2 py-0.5 rounded bg-[#DCECFA] text-[#004A8F] dark:bg-[#192532] dark:text-sky-200 text-[11px] font-medium">${escapeHtml(topCountry)}</span>` : '-'}
+            </td>
+            <td class="py-2.5 pl-2">
+              <div class="flex flex-wrap gap-1">
+                ${topGenre ? `<span class="px-2 py-0.5 rounded bg-[#FFE8D4] text-[#793400] dark:bg-[#2E2219] dark:text-amber-200 text-[11px] font-medium">${escapeHtml(topGenre)}</span>` : ''}
+                ${topKws.map((k, idx) => `<span class="px-2 py-0.5 rounded ${idx === 0 ? 'bg-[#E6E0F5] text-[#391C57]' : 'bg-[#D9F3E1] text-[#115524]'} dark:bg-[#2A2A2A] dark:text-gray-200 text-[11px]">#${escapeHtml(k)}</span>`).join('')}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== GOOGLE SHEET SYNC & EXCEL / CSV EXPORT ====================
+    function openDataModal() {
+      document.getElementById('dataModal').classList.remove('hidden');
+    }
+
+    function closeDataModal() {
+      document.getElementById('dataModal').classList.add('hidden');
+    }
+
+    async function syncFromGoogleSheet(silent = false) {
+      if (!isApiConfigured()) {
+        showToast('먼저 책 추가 > API 키 설정에서 Apps Script URL과 토큰을 등록해 주세요.');
+        return;
+      }
+      if (!silent) showToast('구글 시트(Database)에서 데이터를 불러오는 중...');
+      try {
+        const json = await api('list');
+        if (!Array.isArray(json.rows) || json.rows.length < 2) {
+          throw new Error('시트 데이터가 비어 있습니다.');
+        }
+        books = rowsToBooks(json.rows);
+        saveBooks();
+        populateFilterDropdowns();
+        applyFilters();
+        if (!silent) closeDataModal();
+        showToast(`구글 시트에서 ${books.length}권을 불러왔습니다.`);
+      } catch (err) {
+        showToast('동기화 실패: ' + err.message);
+      }
+    }
+
+    function buildDatabaseSheetRows() {
+      const headers = ['번호', 'Date', '제목', '저자', '별점', '역자', '출판사', '출판연도', '장르1', '장르2', '국가', '페이지', '키워드', '표지'];
+      const rows = [headers];
+      books.forEach(b => {
+        rows.push([
+          b.no !== '' && !isNaN(Number(b.no)) ? Number(b.no) : (b.no || ''),
+          b.date || '',
+          b.title || '',
+          b.author || '',
+          b.ratingStr || formatRatingBadge(b.rating),
+          b.translator || '',
+          b.publisher || '',
+          b.pubYear ? Number(b.pubYear) : '',
+          b.genre1 || '',
+          (b.genre2 || []).join(', '),
+          b.country || '',
+          b.pages ? Number(b.pages) : '',
+          (b.keywords || []).join(', '),
+          b.cover || ''
+        ]);
+      });
+      return rows;
+    }
+
+    function exportExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('엑셀 라이브러리를 불러오지 못했습니다. CSV로 내보내기를 이용해 주세요.');
+        return;
+      }
+      const rows = buildDatabaseSheetRows();
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [
+        { wch: 6 }, { wch: 12 }, { wch: 32 }, { wch: 20 }, { wch: 12 },
+        { wch: 14 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 24 },
+        { wch: 10 }, { wch: 8 }, { wch: 32 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Database');
+      XLSX.writeFile(wb, 'BookLog.xlsx');
+      closeDataModal();
+      showToast('Database 시트가 포함된 BookLog.xlsx 파일이 다운로드되었습니다.');
+    }
+
+    function csvEscape(val) {
+      const s = String(val == null ? '' : val);
+      if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function exportCSV() {
+      const rows = buildDatabaseSheetRows();
+      const csvStr = rows.map(r => r.map(csvEscape).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csvStr], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'BookLog_Database.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      closeDataModal();
+      showToast('CSV 파일이 다운로드되었습니다.');
+    }
+
+    function parseCSVText(text) {
+      const rows = [];
+      let cur = [], val = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuotes) {
+          if (ch === '"' && text[i + 1] === '"') { val += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else val += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ',') { cur.push(val); val = ''; }
+          else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && text[i + 1] === '\n') i++;
+            cur.push(val);
+            if (cur.some(c => c.trim() !== '')) rows.push(cur);
+            cur = []; val = '';
+          } else val += ch;
+        }
+      }
+      if (val !== '' || cur.length > 0) {
+        cur.push(val);
+        rows.push(cur);
+      }
+      return rows;
+    }
+
+    function rowsToBooks(rows) {
+      return rows.slice(1).map((cols, idx) => {
+        const rStr = String(cols[4] || '').trim();
+        const rating = rStr === '🕳️' ? 0 : (rStr.match(/⭐/g) || []).length;
+        return {
+          id: idx + 1,
+          no: String(cols[0] || '').trim(),
+          date: String(cols[1] || '').trim(),
+          title: String(cols[2] || '').trim(),
+          author: String(cols[3] || '').trim(),
+          rating: rating,
+          ratingStr: rStr || formatRatingBadge(rating),
+          translator: String(cols[5] || '').trim(),
+          publisher: String(cols[6] || '').trim(),
+          pubYear: parseInt(cols[7], 10) || null,
+          genre1: String(cols[8] || '').trim(),
+          genre2: String(cols[9] || '').split(',').map(s => s.trim()).filter(Boolean),
+          country: String(cols[10] || '').trim(),
+          pages: parseInt(String(cols[11] || '').replace(/,/g, ''), 10) || 0,
+          keywords: String(cols[12] || '').split(',').map(s => s.trim()).filter(Boolean),
+          cover: String(cols[13] || '').trim()
+        };
+      }).filter(b => b.title);
+    }
+
+    function importSpreadsheet(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const isExcel = /\.(xlsx|xls)$/i.test(file.name);
+      const reader = new FileReader();
+
+      reader.onload = function(ev) {
+        let rows = [];
+        if (isExcel && typeof XLSX !== 'undefined') {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          const sheetName = wb.SheetNames.includes('Database') ? 'Database' : wb.SheetNames[0];
+          rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, raw: false });
+        } else {
+          rows = parseCSVText(String(ev.target.result).replace(/^\uFEFF/, ''));
+        }
+
+        const parsed = rowsToBooks(rows);
+        if (parsed.length === 0) {
+          showToast('가져올 도서 데이터가 없습니다.');
+          return;
+        }
+        books = parsed;
+        saveBooks();
+        populateFilterDropdowns();
+        applyFilters();
+        closeDataModal();
+        showToast(`${books.length}권의 데이터를 불러왔습니다.`);
+      };
+
+      if (isExcel) reader.readAsArrayBuffer(file);
+      else reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    }
+
+  </script>
+</body>
+</html>
