@@ -122,21 +122,21 @@
 
   <!-- Notion Top Navigation -->
   <header class="glass-nav sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4 pt-3 sm:pt-0">
       <div class="flex items-center gap-2.5 shrink-0">
         <div class="w-7 h-7 rounded-md bg-[#37352F] dark:bg-white text-white dark:text-[#191919] flex items-center justify-center font-bold text-sm">B</div>
         <span class="font-semibold tracking-tight text-base sm:text-lg text-[#1A1A1A] dark:text-white">BookLog</span>
         <span id="headerBookCount" class="hidden sm:inline-block text-xs font-medium px-2 py-0.5 rounded bg-[#F6F5F4] dark:bg-[#2A2A2A] text-[#787671] dark:text-gray-400 border border-[#E5E3DF] dark:border-white/10">0권</span>
       </div>
 
-      <nav class="flex items-center gap-5 sm:gap-7 h-full" aria-label="Primary Navigation">
-        <button id="tab-library" type="button" onclick="switchTab('library')" class="nav-tab h-full flex items-center text-sm font-medium border-b-2 border-[#1A1A1A] dark:border-white text-[#1A1A1A] dark:text-white transition-colors">서재</button>
-        <button id="tab-add" type="button" onclick="switchTab('add')" class="nav-tab h-full flex items-center text-sm font-medium border-b-2 border-transparent text-[#787671] dark:text-gray-400 hover:text-[#1A1A1A] dark:hover:text-white transition-colors">책 추가</button>
-        <button id="tab-stats" type="button" onclick="switchTab('stats')" class="nav-tab h-full flex items-center text-sm font-medium border-b-2 border-transparent text-[#787671] dark:text-gray-400 hover:text-[#1A1A1A] dark:hover:text-white transition-colors">통계</button>
+      <nav class="order-last sm:order-none w-full sm:w-auto flex items-center justify-around sm:justify-start gap-5 sm:gap-7 h-11 sm:h-full mt-2 sm:mt-0" aria-label="Primary Navigation">
+        <button id="tab-library" type="button" onclick="switchTab('library')" class="nav-tab h-full flex items-center whitespace-nowrap px-1 text-sm font-medium border-b-2 border-[#1A1A1A] dark:border-white text-[#1A1A1A] dark:text-white transition-colors">서재</button>
+        <button id="tab-add" type="button" onclick="switchTab('add')" class="nav-tab h-full flex items-center whitespace-nowrap px-1 text-sm font-medium border-b-2 border-transparent text-[#787671] dark:text-gray-400 hover:text-[#1A1A1A] dark:hover:text-white transition-colors">책 추가</button>
+        <button id="tab-stats" type="button" onclick="switchTab('stats')" class="nav-tab h-full flex items-center whitespace-nowrap px-1 text-sm font-medium border-b-2 border-transparent text-[#787671] dark:text-gray-400 hover:text-[#1A1A1A] dark:hover:text-white transition-colors">통계</button>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="btnDataModal" type="button" onclick="openDataModal()" class="px-2.5 py-1.5 rounded-lg border border-[#E5E3DF] dark:border-white/15 hover:bg-[#F6F5F4] dark:hover:bg-[#2A2A2A] text-xs font-medium text-[#37352F] dark:text-gray-200 transition-colors">엑셀/백업</button>
+        <button id="btnDataModal" type="button" onclick="openDataModal()" class="px-2.5 py-1.5 rounded-lg border border-[#E5E3DF] dark:border-white/15 hover:bg-[#F6F5F4] dark:hover:bg-[#2A2A2A] text-xs font-medium text-[#37352F] dark:text-gray-200 transition-colors whitespace-nowrap">엑셀/백업</button>
         <button id="btnThemeToggle" type="button" onclick="toggleDarkMode()" title="다크 모드 전환" class="p-2 rounded-lg border border-[#E5E3DF] dark:border-white/15 hover:bg-[#F6F5F4] dark:hover:bg-[#2A2A2A] text-[#37352F] dark:text-gray-200 transition-colors">
           <svg id="iconSun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" /></svg>
           <svg id="iconMoon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>
@@ -149,10 +149,10 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
     <!-- ==================== VIEW 1: LIBRARY ==================== -->
-    <section id="view-library" class="space-y-8">
+    <section id="view-library" class="space-y-5">
 
 
-      <div class="bg-white dark:bg-apple-darkCard py-4 border-b border-nike-hairline dark:border-white/15 space-y-3">
+      <div class="bg-white dark:bg-apple-darkCard rounded-xl border border-[#E5E3DF] dark:border-[#2E2E2E] p-3 sm:p-4 space-y-3">
         <div class="flex flex-col md:flex-row gap-3">
           <div class="relative flex-1">
             <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-apple-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -164,29 +164,29 @@
             </button>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0 flex-wrap">
-            <div class="segmented-bg p-1 rounded-xl flex items-center">
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="bg-nike-cloud dark:bg-apple-darkElevated p-1 rounded-xl flex items-center shrink-0">
               <button id="btnViewGrid" type="button" onclick="setViewMode('grid')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-apple-darkElevated shadow-sm">카드</button>
               <button id="btnViewTable" type="button" onclick="setViewMode('table')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-apple-secondary dark:text-gray-400">표</button>
             </div>
-            <button id="btnFetchCovers" type="button" onclick="batchFetchMissingCovers()" class="px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated hover:opacity-80 text-xs font-medium transition-opacity" title="Apps Script 연결 시 카카오 책 검색으로 표지를 일괄 채웁니다">
+            <button id="btnFetchCovers" type="button" onclick="batchFetchMissingCovers()" class="px-3 py-2 rounded-xl bg-nike-cloud dark:bg-apple-darkElevated hover:opacity-80 text-xs font-medium transition-opacity whitespace-nowrap" title="카카오 책 검색으로 표지를 일괄 채웁니다">
               표지 불러오기
             </button>
-            <button type="button" onclick="switchTab('add')" class="px-3.5 py-2 rounded-xl rounded-lg bg-[#5645D4] hover:bg-[#4534B3] text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+            <button type="button" onclick="switchTab('add')" class="ml-auto md:ml-0 px-3.5 py-2 rounded-xl bg-[#5645D4] hover:bg-[#4534B3] text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
               새 책 기록
             </button>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 pt-1">
-          <select id="filterYear" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pt-1">
+          <select id="filterYear" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink w-full sm:w-auto">
             <option value="">모든 연도</option>
           </select>
-          <select id="filterGenre" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink">
+          <select id="filterGenre" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink w-full sm:w-auto">
             <option value="">모든 장르</option>
           </select>
-          <select id="filterRating" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink">
+          <select id="filterRating" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink w-full sm:w-auto">
             <option value="">모든 별점</option>
             <option value="5">⭐⭐⭐⭐⭐ (5점)</option>
             <option value="4">⭐⭐⭐⭐ (4점)</option>
@@ -195,10 +195,10 @@
             <option value="1">⭐ (1점)</option>
             <option value="0">🕳️ (하차/블랙홀)</option>
           </select>
-          <select id="filterCountry" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink">
+          <select id="filterCountry" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink w-full sm:w-auto">
             <option value="">모든 국가</option>
           </select>
-          <select id="sortSelect" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink ml-auto">
+          <select id="sortSelect" onchange="applyFilters()" class="px-3 py-1.5 rounded-full bg-nike-cloud dark:bg-apple-darkElevated text-xs font-medium focus:outline-none border border-transparent focus:border-nike-ink col-span-2 w-full sm:w-auto sm:ml-auto">
             <option value="date-desc">완독일 최신순</option>
             <option value="date-asc">완독일 오래된순</option>
             <option value="rating-desc">별점 높은순</option>
@@ -599,8 +599,16 @@
             <input id="editPages" type="number" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
           </div>
           <div>
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">출판연도</label>
+            <input id="editPubYear" type="number" min="1000" max="2100" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+          <div>
+            <label class="block text-apple-secondary dark:text-gray-400 mb-1">번호 (그 해 몇 번째 책)</label>
+            <input id="editNo" type="text" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+          </div>
+          <div>
             <label class="block text-apple-secondary dark:text-gray-400 mb-1">장르 1</label>
-            <input id="editGenre1" type="text" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm" />
+            <select id="editGenre1" class="w-full px-3 py-2 rounded-xl bg-apple-bg dark:bg-apple-darkElevated text-sm"></select>
           </div>
           <div>
             <label class="block text-apple-secondary dark:text-gray-400 mb-1">국가</label>
@@ -925,7 +933,8 @@
           showToast(`표지 ${found}건을 불러와 구글 시트(표지 열)에 저장했습니다.`);
           return;
         } catch (e) {
-          showToast(`표지 ${found}건을 불러왔지만 시트 저장 실패: ${e.message}`);
+          queueOp('updateCovers', { updates: updatedCovers });
+          showToast(`표지 ${found}건을 불러왔어요. 시트 저장은 다음에 다시 시도할게요.`);
           return;
         }
       }
@@ -1230,11 +1239,11 @@
                   </p>
                 </div>
               </div>
-              <div class="space-y-2 pt-2 border-t border-[#EDE9E4] dark:border-white/10">
+              <div class="space-y-2 pt-2 border-t border-[#EDE9E4] dark:border-white/10 ${(b.genre1 || g2 || b.country || b.pages || kws) ? '' : 'hidden'}">
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                   ${b.genre1 ? `<span class="px-2 py-0.5 rounded bg-[#FDE0EC] text-[#A02E6D] dark:bg-pink-900/40 dark:text-pink-200 font-semibold">${escapeHtml(b.genre1)}</span>` : ''}
                   ${g2}
-                  <span class="text-[#787671] dark:text-gray-400 ml-auto">${b.country ? escapeHtml(b.country) + ' · ' : ''}${b.pages || 0}p</span>
+                  <span class="text-[#787671] dark:text-gray-400 ml-auto">${[b.country ? escapeHtml(b.country) : '', b.pages ? b.pages + 'p' : ''].filter(Boolean).join(' · ')}</span>
                 </div>
                 ${kws ? `<div class="flex flex-wrap gap-1">${kws}</div>` : ''}
               </div>
@@ -1356,6 +1365,36 @@
       } else {
         window.prompt('이 링크를 복사하세요', link);
       }
+    }
+
+    // 시트 저장에 실패한 작업은 이 기기에 모아 두었다가 다음 동기화 때 다시 보낸다.
+    const PENDING_KEY = 'booklog_pending_ops';
+    function loadPending() {
+      try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function savePending(q) {
+      try { localStorage.setItem(PENDING_KEY, JSON.stringify(q)); } catch (e) {}
+    }
+    function queueOp(action, payload) {
+      const q = loadPending();
+      q.push({ action, payload });
+      savePending(q);
+    }
+    // 남은 작업 수와 마지막 오류를 돌려준다.
+    async function flushPending() {
+      let q = loadPending();
+      let lastError = '';
+      while (q.length) {
+        try {
+          await api(q[0].action, q[0].payload);
+        } catch (e) {
+          // 시트에서 대상을 못 찾는 수정/삭제는 다시 보내도 소용없으니 버린다.
+          if (!/찾지 못했습니다/.test(e.message)) { lastError = e.message; break; }
+        }
+        q.shift();
+        savePending(q);
+      }
+      return { left: q.length, error: lastError };
     }
 
     function isApiConfigured() {
@@ -1723,7 +1762,8 @@
         await api('add', { book: newBook });
         showToast(`'${newBook.title}' 저장 및 구글 시트(Database) 반영 완료!`);
       } catch (err) {
-        showToast(`'${newBook.title}'은(는) 이 기기에만 저장됐어요. 시트 저장 실패: ${err.message}`);
+        queueOp('add', { book: newBook });
+        showToast(`'${newBook.title}' 시트 저장 실패(${err.message}). 이 기기에 보관했다가 다음에 다시 보낼게요.`);
       }
     }
 
@@ -1748,7 +1788,12 @@
       document.getElementById('editRating').value = String(b.rating);
       document.getElementById('editPublisher').value = b.publisher || '';
       document.getElementById('editPages').value = b.pages || 0;
-      document.getElementById('editGenre1').value = b.genre1 || '';
+      document.getElementById('editPubYear').value = b.pubYear || '';
+      document.getElementById('editNo').value = b.no || '';
+      const g1Sel = document.getElementById('editGenre1');
+      const g1List = [...new Set([...(INITIAL_DATA.genre1List || []), ...books.map(x => x.genre1).filter(Boolean)])];
+      g1Sel.innerHTML = '<option value="">장르 선택</option>' + g1List.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+      g1Sel.value = b.genre1 || '';
       setCountryValue('edit', b.country || '');
       document.getElementById('editGenre2').value = (b.genre2 || []).join(', ');
       document.getElementById('editKeywords').value = (b.keywords || []).join(', ');
@@ -1780,6 +1825,8 @@
         ratingStr: formatRatingBadge(r),
         publisher: document.getElementById('editPublisher').value.trim(),
         pages: parseInt(document.getElementById('editPages').value, 10) || 0,
+        pubYear: parseInt(document.getElementById('editPubYear').value, 10) || null,
+        no: document.getElementById('editNo').value.trim(),
         genre1: document.getElementById('editGenre1').value.trim(),
         country: document.getElementById('editCountry').value.trim(),
         genre2: document.getElementById('editGenre2').value.split(',').map(s => s.trim()).filter(Boolean),
@@ -1794,7 +1841,8 @@
         await api('update', { origTitle, origDate, book: books[idx] });
         showToast('수정 내용이 구글 시트에도 반영되었습니다.');
       } catch (err) {
-        showToast('이 기기에서만 수정됐어요. 시트 반영 실패: ' + err.message);
+        queueOp('update', { origTitle, origDate, book: books[idx] });
+        showToast('시트 반영 실패(' + err.message + '). 이 기기에 보관했다가 다음에 다시 보낼게요.');
       }
     }
 
@@ -1817,7 +1865,8 @@
         await api('delete', { title: target.title, date: target.date });
         showToast('구글 시트에서도 삭제되었습니다.');
       } catch (err) {
-        showToast('이 기기에서만 삭제됐어요. 시트 삭제 실패: ' + err.message);
+        queueOp('delete', { title: target.title, date: target.date });
+        showToast('시트 삭제 실패(' + err.message + '). 다음에 다시 시도할게요.');
       }
     }
 
@@ -2140,6 +2189,11 @@
       }
       if (!silent) showToast('구글 시트(Database)에서 데이터를 불러오는 중...');
       try {
+        const pending = await flushPending();
+        if (pending.left > 0) {
+          showToast(`시트에 아직 못 보낸 기록이 ${pending.left}건 있어 이 기기 내용을 유지해요. (${pending.error})`);
+          return;
+        }
         const json = await api('list');
         if (!Array.isArray(json.rows) || json.rows.length < 2) {
           throw new Error('시트 데이터가 비어 있습니다.');
