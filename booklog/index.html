@@ -554,7 +554,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-4 sm:p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-sm font-semibold">연도별 완독 권수 & 페이지</h3>
             <span class="text-[11px] text-apple-secondary dark:text-gray-400">권수(막대) · 페이지(선)</span>
@@ -562,7 +562,7 @@
           <div class="relative h-72"><canvas id="chartYearly"></canvas></div>
         </div>
 
-        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-4 sm:p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
           <div class="flex items-center justify-between mb-3 gap-2">
             <h3 class="text-sm font-semibold">월별 독서 리듬</h3>
             <select id="statsMonthYearSelect" onchange="renderMonthlyChart()" class="px-2.5 py-1 rounded-lg bg-apple-bg dark:bg-apple-darkElevated text-xs font-medium focus:outline-none">
@@ -574,56 +574,46 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-4 sm:p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
           <h3 class="text-sm font-semibold mb-3">장르 1 분포</h3>
           <div class="relative h-72"><canvas id="chartGenre1"></canvas></div>
         </div>
-        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-4 sm:p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
           <h3 class="text-sm font-semibold mb-3">별점 분포 (⭐ & 🕳️)</h3>
           <div class="relative h-72"><canvas id="chartRating"></canvas></div>
         </div>
-        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-4 sm:p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
           <h3 class="text-sm font-semibold mb-3">국가별 독서 TOP 10</h3>
           <div class="relative h-72"><canvas id="chartCountry"></canvas></div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-4 sm:p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
           <h3 class="text-sm font-semibold mb-3">세부 장르 (장르 2) TOP 12</h3>
           <div class="relative h-72"><canvas id="chartGenre2"></canvas></div>
         </div>
-        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
+        <div class="bg-white dark:bg-apple-darkCard rounded-xl p-4 sm:p-5 border border-[#E5E3DF] dark:border-[#2E2E2E]">
           <h3 class="text-sm font-semibold mb-3">페이지 분량 분포</h3>
           <div class="relative h-72"><canvas id="chartPages"></canvas></div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-6 bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E] space-y-3">
+        <div class="lg:col-span-6 bg-white dark:bg-apple-darkCard rounded-xl p-4 sm:p-5 border border-[#E5E3DF] dark:border-[#2E2E2E] space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-semibold">핵심 키워드 TOP 30</h3>
-            <span class="text-[11px] text-apple-secondary dark:text-gray-400">클릭하면 해당 책 목록으로 이동</span>
+            <span class="hidden sm:inline text-[11px] text-apple-secondary dark:text-gray-400">누르면 해당 책 목록으로 이동</span>
           </div>
           <div id="statsKeywordsCloud" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <div class="lg:col-span-6 bg-white dark:bg-apple-darkCard rounded-xl p-5 border border-[#E5E3DF] dark:border-[#2E2E2E] space-y-3 overflow-x-auto">
+        <div class="lg:col-span-6 bg-white dark:bg-apple-darkCard rounded-xl p-4 sm:p-5 border border-[#E5E3DF] dark:border-[#2E2E2E] space-y-3 overflow-x-auto">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-semibold text-[#1A1A1A] dark:text-white">최다 완독 저자</h3>
-            <span class="text-[11px] text-[#787671] dark:text-gray-400">저자를 클릭하면 서재에서 모아봅니다</span>
+            <span class="hidden sm:inline text-[11px] text-[#787671] dark:text-gray-400">저자를 누르면 서재에서 모아봅니다</span>
           </div>
-          <table class="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr class="border-b border-[#E5E3DF] dark:border-white/10 text-[#787671] dark:text-gray-400">
-                <th class="py-2 pr-3 font-medium whitespace-nowrap">Aa 저자</th>
-                <th class="py-2 px-2 font-medium whitespace-nowrap">권수 / 평점</th>
-                <th class="py-2 px-2 font-medium whitespace-nowrap">국가</th>
-                <th class="py-2 pl-2 font-medium">주요 장르 · 키워드</th>
-              </tr>
-            </thead>
-            <tbody id="topAuthorsTableBody" class="divide-y divide-[#EDE9E4] dark:divide-white/5"></tbody>
-          </table>
+          <div id="topAuthorsTableBody" class="divide-y divide-[#EDE9E4] dark:divide-white/5 -mx-1"></div>
         </div>
       </div>
     </section>
@@ -2244,22 +2234,17 @@
         const topKws = Object.entries(st.keywords).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
 
         return `
-          <tr onclick="filterByAuthor('${escapeHtml(name).replace(/'/g, "\\'")}')" class="cursor-pointer hover:bg-[#FAFAF9] dark:hover:bg-[#262626] transition-colors">
-            <td class="py-2.5 pr-3 font-medium text-[#1A1A1A] dark:text-white whitespace-nowrap">${escapeHtml(name)}</td>
-            <td class="py-2.5 px-2 whitespace-nowrap tabular-nums">
-              <span class="font-semibold text-[#5645D4] dark:text-[#9F94F7]">${st.count}권</span>
-              <span class="text-[#787671] ml-1">⭐${avg}</span>
-            </td>
-            <td class="py-2.5 px-2 whitespace-nowrap">
-              ${topCountry ? `<span class="px-2 py-0.5 rounded bg-[#DCECFA] text-[#004A8F] dark:bg-[#192532] dark:text-sky-200 text-[11px] font-medium">${escapeHtml(topCountry)}</span>` : '-'}
-            </td>
-            <td class="py-2.5 pl-2">
-              <div class="flex flex-wrap gap-1">
-                ${topGenre ? `<span class="px-2 py-0.5 rounded bg-[#FFE8D4] text-[#793400] dark:bg-[#2E2219] dark:text-amber-200 text-[11px] font-medium">${escapeHtml(topGenre)}</span>` : ''}
-                ${topKws.map((k, idx) => `<span class="px-2 py-0.5 rounded ${idx === 0 ? 'bg-[#E6E0F5] text-[#391C57]' : 'bg-[#D9F3E1] text-[#115524]'} dark:bg-[#2A2A2A] dark:text-gray-200 text-[11px]">#${escapeHtml(k)}</span>`).join('')}
-              </div>
-            </td>
-          </tr>
+          <button type="button" onclick="filterByAuthor('${escapeHtml(name).replace(/'/g, "\\'")}')" class="w-full text-left flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 px-1 py-3 hover:bg-[#FAFAF9] dark:hover:bg-[#262626] transition-colors">
+            <span class="flex items-center gap-2 min-w-0 sm:w-64 shrink-0">
+              <span class="font-semibold text-sm text-[#1A1A1A] dark:text-white truncate">${escapeHtml(name)}</span>
+              <span class="text-xs tabular-nums whitespace-nowrap"><b class="text-[#5645D4] dark:text-[#9F94F7]">${st.count}권</b> <span class="text-[#787671]">⭐${avg}</span></span>
+            </span>
+            <span class="flex flex-wrap gap-1 basis-full sm:basis-auto">
+              ${topCountry ? `<span class="px-2 py-0.5 rounded bg-[#DCECFA] text-[#004A8F] dark:bg-[#192532] dark:text-sky-200 text-[11px] font-medium whitespace-nowrap">${escapeHtml(topCountry)}</span>` : ''}
+              ${topGenre ? `<span class="px-2 py-0.5 rounded bg-[#FFE8D4] text-[#793400] dark:bg-[#2E2219] dark:text-amber-200 text-[11px] font-medium whitespace-nowrap">${escapeHtml(topGenre)}</span>` : ''}
+              ${topKws.map((k, idx) => `<span class="px-2 py-0.5 rounded ${idx === 0 ? 'bg-[#E6E0F5] text-[#391C57]' : 'bg-[#D9F3E1] text-[#115524]'} dark:bg-[#2A2A2A] dark:text-gray-200 text-[11px] whitespace-nowrap">#${escapeHtml(k)}</span>`).join('')}
+            </span>
+          </button>
         `;
       }).join('');
     }
